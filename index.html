@@ -44,7 +44,7 @@
         </div>
         <div>
           <h1 class="text-xl font-bold tracking-tight text-[#1F1B16]">Vani</h1>
-          <p class="text-xs text-[#7A6F5D]">Malayalam · Hindi · English Live Translator</p>
+          <p class="text-xs text-[#7A6F5D]">Malayalam · Hindi · English Speech Translator</p>
         </div>
       </div>
       <span class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#FAF5E8] text-[#9A7214] border gold-border">
@@ -103,18 +103,22 @@
           </div>
 
           <textarea id="inputText" rows="6"
-            placeholder="Tap Start Live Mic and speak, or type/paste text here..."
+            placeholder="Speak with Live Mic (translates when you stop) or type/paste text and tap Translate..."
             class="w-full rounded-xl border gold-border bg-[#FDFBF7] p-3.5 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"></textarea>
         </div>
 
-        <div class="flex items-center gap-3 pt-2">
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
           <button id="micBtn" type="button"
-            class="flex-1 py-3 px-4 rounded-xl gold-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer">
+            class="flex-1 min-w-[160px] py-3 px-4 rounded-xl gold-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer">
             <span id="micIcon">🎙️</span>
             <span id="micLabel">Start Live Mic</span>
           </button>
+          <button id="translateBtn" type="button"
+            class="py-3 px-4 rounded-xl bg-[#1F1B16] hover:bg-[#332C23] text-[#F9E7A8] font-semibold text-sm transition cursor-pointer">
+            Translate
+          </button>
           <button id="clearBtn" type="button"
-            class="py-3 px-4 rounded-xl border gold-border bg-white hover:bg-[#FAF5E8] text-[#1F1B16] font-semibold text-sm transition cursor-pointer">
+            class="py-3 px-3.5 rounded-xl border gold-border bg-white hover:bg-[#FAF5E8] text-[#1F1B16] font-semibold text-sm transition cursor-pointer">
             Clear
           </button>
         </div>
@@ -161,6 +165,7 @@
     const sourceLangEl = document.getElementById('sourceLang');
     const targetLangEl = document.getElementById('targetLang');
     const swapBtn = document.getElementById('swapBtn');
+    const translateBtn = document.getElementById('translateBtn');
     const inputTextEl = document.getElementById('inputText');
     const translationEl = document.getElementById('translationOutput');
     const statusBadgeEl = document.getElementById('statusBadge');
@@ -168,13 +173,23 @@
     const micBtn = document.getElementById('micBtn');
     const micLabel = document.getElementById('micLabel');
 
-    let translateTimer = null;
     let activeController = null;
     let finalTranscript = '';
     let isListening = false;
     let recognition = null;
+    let availableVoices = [];
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    loadVoices();
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
 
     function showDiagnostic(msg) {
       diagnosticBanner.textContent = msg;
@@ -186,12 +201,37 @@
       diagnosticBanner.classList.add('hidden');
     }
 
-    async function runTranslation(text, immediate = false) {
-      const raw = text.trim();
+    async function fetchNeuralTranslate(text, fromShort, toShort, signal) {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(fromShort)}&tl=${encodeURIComponent(toShort)}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data) || !Array.isArray(data[0])) {
+        throw new Error('Unexpected translation response');
+      }
+      const joined = data[0]
+        .map(seg => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
+        .join('')
+        .trim();
+      if (!joined) throw new Error('Empty translation');
+      return joined;
+    }
+
+    async function fetchMyMemoryFallback(text, fromShort, toShort, signal) {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fromShort + '|' + toShort)}`;
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
+      const data = await res.json();
+      const translated = data && data.responseData && data.responseData.translatedText;
+      if (!translated) throw new Error('MyMemory returned empty text');
+      return translated.trim();
+    }
+
+    async function runTranslation() {
+      const raw = inputTextEl.value.trim();
       const srcCode = sourceLangEl.value;
       const tgtCode = targetLangEl.value;
 
-      clearTimeout(translateTimer);
       if (activeController) {
         activeController.abort();
         activeController = null;
@@ -209,46 +249,85 @@
         return;
       }
 
-      const execute = async () => {
-        const controller = new AbortController();
-        activeController = controller;
-        const timeout = setTimeout(() => controller.abort(), 3500);
+      clearDiagnostic();
+      const controller = new AbortController();
+      activeController = controller;
+      const timeout = setTimeout(() => controller.abort(), 5000);
 
-        if (!isListening) statusBadgeEl.textContent = 'Translating...';
+      statusBadgeEl.textContent = 'Translating...';
 
+      const fromShort = LANG_MAP[srcCode] || 'en';
+      const toShort = LANG_MAP[tgtCode] || 'en';
+
+      try {
+        let result = '';
         try {
-          const fromLang = LANG_MAP[srcCode] || 'en';
-          const toLang = LANG_MAP[tgtCode] || 'en';
-          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=${encodeURIComponent(fromLang + '|' + toLang)}`;
-          const res = await fetch(url, { signal: controller.signal });
-          const data = await res.json();
-          const translated = data && data.responseData && data.responseData.translatedText;
-
-          if (!res.ok || !translated) {
-            throw new Error('Translation service unavailable');
-          }
-
-          if (inputTextEl.value.trim() === raw && sourceLangEl.value === srcCode && targetLangEl.value === tgtCode) {
-            translationEl.textContent = translated;
-            if (!isListening) statusBadgeEl.textContent = 'Translated';
-          }
-        } catch (err) {
-          if (err.name !== 'AbortError' && inputTextEl.value.trim() === raw) {
-            translationEl.textContent = raw;
-            if (!isListening) statusBadgeEl.textContent = 'Error';
-            showDiagnostic('Translation request failed: ' + err.message);
-          }
-        } finally {
-          clearTimeout(timeout);
-          if (activeController === controller) activeController = null;
+          result = await fetchNeuralTranslate(raw, fromShort, toShort, controller.signal);
+        } catch (primaryErr) {
+          if (primaryErr.name === 'AbortError') throw primaryErr;
+          result = await fetchMyMemoryFallback(raw, fromShort, toShort, controller.signal);
         }
+
+        if (inputTextEl.value.trim() === raw && sourceLangEl.value === srcCode && targetLangEl.value === tgtCode) {
+          translationEl.textContent = result;
+          statusBadgeEl.textContent = 'Translated';
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          statusBadgeEl.textContent = 'Timed out';
+          showDiagnostic('Translation took too long. Tap Translate to try again.');
+        } else {
+          statusBadgeEl.textContent = 'Error';
+          showDiagnostic('Could not translate text: ' + err.message);
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (activeController === controller) activeController = null;
+      }
+    }
+
+    function speakTranslatedText() {
+      const rawText = translationEl.textContent.trim();
+      if (!rawText || rawText === 'Translation will appear here...') return;
+
+      // Strip standalone punctuation like "?" so TTS doesn't just read a question mark
+      const spokenText = rawText.replace(/^[\s?.!।,;:]+|[\s?.!।,;:]+$/g, '').trim();
+      if (!spokenText) {
+        showDiagnostic('There are no spoken words to read aloud—only punctuation.');
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        showDiagnostic('Text-to-speech is not supported in this browser.');
+        return;
+      }
+
+      loadVoices();
+      const langCode = targetLangEl.value;
+      const shortLang = (LANG_MAP[langCode] || 'en').toLowerCase();
+
+      const matchingVoice = availableVoices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith(shortLang)
+      );
+
+      if (!matchingVoice && shortLang === 'ml') {
+        showDiagnostic(
+          'No Malayalam (ml-IN) voice is installed on this device/browser, so Malayalam cannot be spoken aloud here. Try Hindi or English speech, or install a Malayalam TTS voice in your OS/browser settings.'
+        );
+        return;
+      }
+
+      clearDiagnostic();
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      utter.lang = matchingVoice ? matchingVoice.lang : langCode;
+      if (matchingVoice) utter.voice = matchingVoice;
+
+      utter.onerror = (event) => {
+        showDiagnostic('Speech playback error (' + (event.error || 'unknown') + ') for ' + langCode + '.');
       };
 
-      if (immediate) {
-        execute();
-      } else {
-        translateTimer = setTimeout(execute, 300);
-      }
+      window.speechSynthesis.speak(utter);
     }
 
     function restartMicIfActive() {
@@ -257,7 +336,7 @@
         recognition.stop();
         setTimeout(() => {
           startMic();
-        }, 120);
+        }, 140);
       } catch (_) {}
     }
 
@@ -275,10 +354,13 @@
 
       clearDiagnostic();
       restartMicIfActive();
-      runTranslation(inputTextEl.value, true);
+      if (inputTextEl.value.trim()) {
+        runTranslation();
+      }
     }
 
     swapBtn.addEventListener('click', swapLanguages);
+    translateBtn.addEventListener('click', runTranslation);
 
     sourceLangEl.addEventListener('change', () => {
       if (sourceLangEl.value === targetLangEl.value) {
@@ -286,7 +368,9 @@
       }
       clearDiagnostic();
       restartMicIfActive();
-      runTranslation(inputTextEl.value, true);
+      if (inputTextEl.value.trim()) {
+        runTranslation();
+      }
     });
 
     targetLangEl.addEventListener('change', () => {
@@ -295,12 +379,13 @@
         restartMicIfActive();
       }
       clearDiagnostic();
-      runTranslation(inputTextEl.value, true);
+      if (inputTextEl.value.trim()) {
+        runTranslation();
+      }
     });
 
     inputTextEl.addEventListener('input', () => {
       finalTranscript = inputTextEl.value;
-      runTranslation(inputTextEl.value, false);
     });
 
     document.getElementById('clearBtn').addEventListener('click', () => {
@@ -311,14 +396,7 @@
       if (!isListening) statusBadgeEl.textContent = 'Ready';
     });
 
-    document.getElementById('speakTranslationBtn').addEventListener('click', () => {
-      const text = translationEl.textContent.trim();
-      if (!('speechSynthesis' in window) || !text || text === 'Translation will appear here...') return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = targetLangEl.value;
-      window.speechSynthesis.speak(utter);
-    });
+    document.getElementById('speakTranslationBtn').addEventListener('click', speakTranslatedText);
 
     document.getElementById('copyTranslationBtn').addEventListener('click', () => {
       const text = translationEl.textContent.trim();
@@ -335,7 +413,7 @@
     function startMic() {
       clearDiagnostic();
       if (!SpeechRecognition) {
-        showDiagnostic('Speech recognition is not supported in this browser. Type or paste text in Incoming Speech.');
+        showDiagnostic('Speech recognition is not supported in this browser. Type or paste text and tap Translate.');
         return;
       }
 
@@ -363,9 +441,7 @@
               interim += chunk;
             }
           }
-          const combined = (finalTranscript + interim).trim();
-          inputTextEl.value = combined;
-          runTranslation(combined, false);
+          inputTextEl.value = (finalTranscript + interim).trim();
         };
 
         recognition.onerror = (event) => {
@@ -374,7 +450,7 @@
           micLabel.textContent = 'Start Live Mic';
           statusBadgeEl.textContent = 'Ready';
           if (event.error !== 'no-speech' && event.error !== 'aborted') {
-            showDiagnostic(`Speech recognition error (${event.error}) for ${sourceLangEl.value}. You can still type or paste text to translate.`);
+            showDiagnostic(`Speech recognition error (${event.error}) for ${sourceLangEl.value}. You can still type or paste text and tap Translate.`);
           }
         };
 
@@ -383,7 +459,9 @@
           micBtn.classList.remove('pulse-ring');
           micLabel.textContent = 'Start Live Mic';
           statusBadgeEl.textContent = 'Ready';
-          runTranslation(inputTextEl.value, true);
+          if (inputTextEl.value.trim()) {
+            runTranslation();
+          }
         };
 
         recognition.start();
@@ -394,11 +472,7 @@
 
     micBtn.addEventListener('click', () => {
       if (isListening && recognition) {
-        isListening = false;
         recognition.stop();
-        micBtn.classList.remove('pulse-ring');
-        micLabel.textContent = 'Start Live Mic';
-        statusBadgeEl.textContent = 'Ready';
       } else {
         startMic();
       }
