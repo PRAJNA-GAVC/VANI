@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaniBridge — Live Malayalam, Hindi & English Conversation Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter + Noto Sans Malayalam + Noto Sans Devanagari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Malayalam', 'Noto Sans Devanagari', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#FDFBF7',
+                        gold: {
+                            50: '#FCF9F0',
+                            100: '#F7EED3',
+                            200: '#EEDB9F',
+                            300: '#E3C368',
+                            400: '#D4AF37',
+                            500: '#C59B27',
+                            600: '#B08415',
+                            700: '#8E6612',
+                            800: '#745215',
+                            900: '#614416',
+                        },
+                        espresso: '#1F1B16',
+                    },
+                    animation: {
+                        'pulse-ring': 'pulseRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+                        'wave': 'wave 1.2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseRing: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0.75' },
+                            '70%': { transform: 'scale(1.45)', opacity: '0' },
+                            '100%': { transform: 'scale(1.45)', opacity: '0' },
+                        },
+                        wave: {
+                            '0%, 100%': { height: '8px' },
+                            '50%': { height: '24px' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean gold & white aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF7;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E3C368;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C59B27;
+        }
+    </style>
+</head>
+<body class="bg-[#FDFBF7] text-[#1F1B16] min-h-screen flex flex-col antialiased selection:bg-gold-100 selection:text-gold-900">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header -->
+    <header class="bg-white/95 backdrop-blur-xs border-b border-gold-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-gold-400 via-gold-500 to-gold-600 flex items-center justify-center text-white shadow-md shadow-gold-200/80 border border-gold-300">
+                    <i data-lucide="languages" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight text-[#1F1B16] leading-tight">VaniBridge</h1>
+                    <p class="text-xs text-[#6B5E4C] font-medium">Live Translator & Smart Reply Coach</p>
+                </div>
+            </div>
+
+            <!-- Auto-Translate Toggle -->
+            <div class="flex items-center gap-2">
+                <label class="flex items-center gap-2 bg-gold-50 hover:bg-gold-100/80 transition px-3.5 py-2 rounded-xl cursor-pointer text-xs font-semibold text-gold-900 border border-gold-200">
+                    <input type="checkbox" id="auto-translate-toggle" checked class="rounded accent-gold-600 focus:ring-gold-500 w-3.5 h-3.5">
+                    <span>Auto-Translate on Pause</span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col gap-5">
+
+        <!-- 1. Bidirectional Language Pair Selector -->
+        <section class="bg-white rounded-2xl border border-gold-200/90 p-4 shadow-sm shadow-gold-900/5">
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3">
+                <!-- Source Language -->
+                <div class="flex flex-col">
+                    <label for="source-lang" class="text-[11px] font-bold uppercase tracking-wider text-[#7A6B57] mb-1.5 px-1 flex items-center justify-between">
+                        <span>They Speak (Listening)</span>
+                        <span id="source-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gold-100 text-gold-900 border border-gold-300/70">Malayalam</span>
+                    </label>
+                    <select id="source-lang" class="w-full px-3.5 py-2.5 bg-[#FDFBF7] hover:bg-gold-50/70 border border-gold-200 rounded-xl text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-gold-500 transition cursor-pointer">
+                        <option value="ml-IN" selected>Malayalam (മലയാളം)</option>
+                        <option value="hi-IN">Hindi (हिन्दी)</option>
+                        <option value="en-US">English (English)</option>
+                    </select>
+                </div>
+
+                <!-- Swap Button -->
+                <div class="flex justify-center pt-1 sm:pt-5">
+                    <button id="swap-lang-btn" type="button" title="Swap Languages"
+                        class="p-3 rounded-2xl bg-gold-50 hover:bg-gradient-to-r hover:from-gold-500 hover:to-gold-600 text-gold-800 hover:text-white border border-gold-300 shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                        <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                        <span class="sm:hidden text-xs font-bold">Swap Languages</span>
+                    </button>
+                </div>
+
+                <!-- Target Language -->
+                <div class="flex flex-col">
+                    <label for="target-lang" class="text-[11px] font-bold uppercase tracking-wider text-[#7A6B57] mb-1.5 px-1 flex items-center justify-between">
+                        <span>Translate For You Into</span>
+                        <span id="target-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300/70">Hindi</span>
+                    </label>
+                    <select id="target-lang" class="w-full px-3.5 py-2.5 bg-[#FDFBF7] hover:bg-gold-50/70 border border-gold-200 rounded-xl text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-gold-500 transition cursor-pointer">
+                        <option value="ml-IN">Malayalam (മലയാളം)</option>
+                        <option value="hi-IN" selected>Hindi (हिन्दी)</option>
+                        <option value="en-US">English (English)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Live Voice Listening & Input Stage -->
+        <section class="bg-white rounded-3xl border border-gold-200/90 p-5 sm:p-6 shadow-sm shadow-gold-900/5 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                
+                <!-- Prominent Gold Microphone Control -->
+                <div class="flex flex-col items-center justify-center shrink-0">
+                    <div class="relative flex items-center justify-center">
+                        <!-- Animated Pulse Ring (visible when listening) -->
+                        <div id="mic-pulse-ring" class="hidden absolute inset-0 rounded-full bg-gold-400 animate-pulse-ring"></div>
+                        <button id="mic-btn" type="button"
+                            class="relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-gold-400 via-gold-500 to-gold-600 hover:from-gold-500 hover:to-gold-700 text-white shadow-xl shadow-gold-300/60 border-2 border-gold-200 flex flex-col items-center justify-center gap-1 transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-gold-300">
+                            <i id="mic-icon" data-lucide="mic" class="w-8 h-8 sm:w-9 sm:h-9"></i>
+                            <span id="mic-btn-label" class="text-[10px] font-bold uppercase tracking-wider">Tap to Listen</span>
+                        </button>
+                    </div>
+                    <!-- Live Gold Audio Visualizer Bars -->
+                    <div id="audio-bars" class="hidden items-center justify-center gap-1 h-7 mt-3">
+                        <span class="w-1 bg-gold-500 rounded-full animate-wave" style="animation-delay: 0s"></span>
+                        <span class="w-1 bg-gold-600 rounded-full animate-wave" style="animation-delay: 0.2s"></span>
+                        <span class="w-1 bg-gold-500 rounded-full animate-wave" style="animation-delay: 0.4s"></span>
+                        <span class="w-1 bg-gold-600 rounded-full animate-wave" style="animation-delay: 0.1s"></span>
+                        <span class="w-1 bg-gold-500 rounded-full animate-wave" style="animation-delay: 0.3s"></span>
+                    </div>
+                    <span id="listening-status" class="mt-2 text-xs font-semibold text-[#7A6B57] text-center">Ready to listen</span>
+                </div>
+
+                <!-- Live Transcript & Editable Text Area -->
+                <div class="flex-1 w-full flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#6B5E4C] flex items-center gap-1.5">
+                            <i data-lucide="message-square-quote" class="w-4 h-4 text-gold-600"></i>
+                            Captured Speech / Input Text
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button id="clear-input-btn" type="button" class="text-xs font-semibold text-[#8A7B66] hover:text-[#1F1B16] px-2.5 py-1 rounded-lg hover:bg-gold-50 transition">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <textarea id="speech-input" rows="3"
+                            placeholder="Speak in Malayalam, Hindi, or English — or type/paste text here..."
+                            class="w-full p-4 bg-[#FDFBF7] border border-gold-200 rounded-2xl text-base sm:text-lg font-medium text-[#1F1B16] placeholder:text-[#A39582] focus:outline-none focus:ring-2 focus:ring-gold-500 focus:bg-white transition resize-none leading-relaxed"></textarea>
+                        
+                        <!-- Interim speech indicator -->
+                        <div id="interim-preview" class="hidden px-3 py-1.5 bg-gold-50 text-gold-900 text-xs font-medium rounded-xl mt-1.5 border border-gold-200 italic"></div>
+                    </div>
+
+                    <!-- Quick Sample Phrases & Action Button -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-semibold text-[#7A6B57] mr-1">Try sample:</span>
+                            <button type="button" data-sample-lang="ml-IN" data-sample-text="നിങ്ങളുടെ പേരെന്താണ്?"
+                                class="sample-pill text-xs font-semibold bg-gold-50 hover:bg-gold-100 text-gold-900 border border-gold-200/90 px-2.5 py-1.5 rounded-xl transition">
+                                "നിങ്ങളുടെ പേരെന്താണ്?" (ML)
+                            </button>
+                            <button type="button" data-sample-lang="ml-IN" data-sample-text="ഇതിന് എത്ര രൂപയാണ്? റെയിൽവേ സ്റ്റേഷനിലേക്ക് എങ്ങനെയാണ് പോകേണ്ടത്?"
+                                class="sample-pill text-xs font-semibold bg-gold-50 hover:bg-gold-100 text-gold-900 border border-gold-200/90 px-2.5 py-1.5 rounded-xl transition">
+                                "ഇതിന് എത്ര രൂപയാണ്?" (ML)
+                            </button>
+                            <button type="button" data-sample-lang="hi-IN" data-sample-text="यह कितने का है और स्टेशन कहाँ है?"
+                                class="sample-pill text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/90 px-2.5 py-1.5 rounded-xl transition">
+                                "यह कितने का है?" (HI)
+                            </button>
+                            <button type="button" data-sample-lang="en-US" data-sample-text="Excuse me, can you help me find the nearest bus stop?"
+                                class="sample-pill text-xs font-semibold bg-[#FDFBF7] hover:bg-gold-50 text-[#4A4033] border border-gold-200/90 px-2.5 py-1.5 rounded-xl transition">
+                                "Can you help me?" (EN)
+                            </button>
+                        </div>
+
+                        <button id="translate-now-btn" type="button"
+                            class="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white font-bold text-sm rounded-xl shadow-md shadow-gold-200/80 transition-all flex items-center justify-center gap-2 active:scale-95">
+                            <i data-lucide="wand-2" class="w-4 h-4"></i>
+                            <span>Translate & Suggest Reply</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Active Translation & Smart Reply Output Cards -->
+        <section id="result-section" class="hidden grid-cols-1 lg:grid-cols-2 gap-5">
+            
+            <!-- Card A: Live Translation (What They Said) -->
+            <div class="bg-white rounded-3xl border border-gold-200/90 p-5 sm:p-6 shadow-sm shadow-gold-900/5 flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-100 text-gold-700 border border-gold-200 flex items-center justify-center">
+                                <i data-lucide="ear" class="w-4 h-4"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold text-[#1F1B16]">Live Translation</h3>
+                                <p id="translation-direction-label" class="text-[11px] font-medium text-[#7A6B57]">What they said in your language</p>
+                            </div>
+                        </div>
+                        <button id="speak-translation-btn" type="button"
+                            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-900 font-bold text-xs transition border border-gold-300/80 active:scale-95">
+                            <i data-lucide="volume-2" class="w-4 h-4 text-gold-600"></i>
+                            <span>Listen</span>
+                        </button>
+                    </div>
+
+                    <!-- Translated Text -->
+                    <div class="p-4 rounded-2xl bg-[#FDFBF7] border border-gold-200/80">
+                        <p id="translated-text" class="text-xl sm:text-2xl font-bold text-[#1F1B16] leading-snug"></p>
+                        <p id="translation-phonetic" class="mt-2 text-sm font-medium text-gold-800 italic"></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-[#7A6B57] pt-2 border-t border-gold-100">
+                    <span>Original: <strong id="original-echo" class="font-semibold text-[#1F1B16]"></strong></span>
+                    <button id="copy-translation-btn" type="button" class="hover:text-gold-800 flex items-center gap-1 font-semibold px-2 py-1 rounded-lg hover:bg-gold-50 transition">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Copy</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card B: AI Suggested Reply (Speak This Back!) -->
+            <div class="bg-gradient-to-br from-white via-[#FDFBF7] to-gold-50/90 text-[#1F1B16] rounded-3xl border-2 border-gold-300/90 p-5 sm:p-6 shadow-md shadow-gold-900/5 flex flex-col justify-between gap-4 relative overflow-hidden">
+                <!-- Subtle metallic gold accent glow -->
+                <div class="absolute -right-10 -top-10 w-44 h-44 bg-gold-300/20 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-white shadow-xs flex items-center justify-center">
+                                <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold text-[#1F1B16] flex items-center gap-1.5">
+                                    Suggested Answer
+                                    <span id="reply-lang-pill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gold-100 text-gold-900 border border-gold-300">Malayalam</span>
+                                </h3>
+                                <p class="text-[11px] text-[#7A6B57]">Say or play this back to reply naturally</p>
+                            </div>
+                        </div>
+                        <button id="speak-reply-btn" type="button"
+                            class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white font-bold text-xs shadow-md shadow-gold-300/60 transition active:scale-95">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            <span>Speak Reply</span>
+                        </button>
+                    </div>
+
+                    <!-- Suggested Reply in Source Language -->
+                    <div class="p-4 rounded-2xl bg-white border border-gold-200 shadow-xs">
+                        <p id="suggested-reply-native" class="text-xl sm:text-2xl font-bold text-[#1F1B16] leading-snug"></p>
+                        
+                        <!-- Easy Pronunciation Guide -->
+                        <div class="mt-3 pt-2.5 border-t border-gold-100">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-gold-700 block mb-0.5">How to pronounce (Read aloud):</span>
+                            <p id="suggested-reply-phonetic" class="text-base font-bold text-gold-800 tracking-wide"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meaning in Target Language -->
+                <div class="relative z-10 flex items-center justify-between gap-2 bg-gold-50/90 px-3.5 py-2.5 rounded-xl border border-gold-200/80">
+                    <div class="text-xs text-[#5C4F3E]">
+                        <span class="font-bold text-gold-800">Meaning: </span>
+                        <span id="suggested-reply-meaning" class="text-[#1F1B16] font-semibold"></span>
+                    </div>
+                    <button id="copy-reply-btn" type="button" class="shrink-0 text-xs text-gold-800 hover:text-gold-950 flex items-center gap-1 font-semibold px-2 py-1 rounded-lg hover:bg-gold-100 transition">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Copy</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Skeleton State -->
+        <section id="loading-section" class="hidden grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-3xl border border-gold-200 p-6 animate-pulse flex flex-col gap-4">
+                <div class="h-5 bg-gold-100 rounded-lg w-1/3"></div>
+                <div class="h-24 bg-[#FDFBF7] border border-gold-100 rounded-2xl w-full"></div>
+                <div class="h-4 bg-gold-100/70 rounded-lg w-2/3"></div>
+            </div>
+            <div class="bg-gold-50/70 rounded-3xl border border-gold-200 p-6 animate-pulse flex flex-col gap-4">
+                <div class="h-5 bg-gold-200/70 rounded-lg w-1/3"></div>
+                <div class="h-24 bg-white rounded-2xl w-full"></div>
+                <div class="h-4 bg-gold-200/70 rounded-lg w-2/3"></div>
+            </div>
+        </section>
+
+        <!-- 4. Conversation History Feed -->
+        <section class="bg-white rounded-3xl border border-gold-200/90 p-5 shadow-xs flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="history" class="w-4 h-4 text-gold-600"></i>
+                    <h2 class="text-sm font-bold text-[#1F1B16]">Conversation History</h2>
+                    <span id="history-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-900 border border-gold-200">0</span>
+                </div>
+                <button id="clear-history-btn" type="button" class="text-xs font-semibold text-gold-700 hover:text-gold-900 hover:bg-gold-50 px-2.5 py-1.5 rounded-xl transition">
+                    Clear History
+                </button>
+            </div>
+
+            <div id="history-list" class="flex flex-col gap-3 max-h-96 overflow-y-auto pr-1">
+                <div id="empty-history-state" class="text-center py-8 px-4 border-2 border-dashed border-gold-200 bg-[#FDFBF7] rounded-2xl">
+                    <p class="text-sm font-semibold text-[#5C4F3E]">No translations yet</p>
+                    <p class="text-xs text-[#8A7B66] mt-1">Tap the gold microphone or try a sample phrase above to start a live conversation.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-5xl w-full mx-auto px-4 py-4 text-center text-xs text-[#8A7B66]">
+        VaniBridge • Live Bidirectional Malayalam, Hindi & English Conversation Assistant
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. STATE & CONFIGURATION
+        // ==========================================
+        const LANGUAGES = {
+            'ml-IN': {
+                code: 'ml-IN',
+                name: 'Malayalam',
+                nativeName: 'മലയാളം',
+                badgeClass: 'bg-gold-100 text-gold-900 border border-gold-300/70',
+                voicePref: ['ml-IN', 'ml']
+            },
+            'hi-IN': {
+                code: 'hi-IN',
+                name: 'Hindi',
+                nativeName: 'हिन्दी',
+                badgeClass: 'bg-amber-100 text-amber-900 border border-amber-300/70',
+                voicePref: ['hi-IN', 'hi']
+            },
+            'en-US': {
+                code: 'en-US',
+                name: 'English',
+                nativeName: 'English',
+                badgeClass: 'bg-stone-100 text-stone-800 border border-stone-300/70',
+                voicePref: ['en-IN', 'en-US', 'en-GB', 'en']
+            }
+        };
+
+        const state = {
+            sourceLang: 'ml-IN',
+            targetLang: 'hi-IN',
+            isListening: false,
+            finalTranscript: '',
+            currentResult: null,
+            history: []
+        };
+
+        // DOM Elements
+        const els = {
+            sourceLang: document.getElementById('source-lang'),
+            targetLang: document.getElementById('target-lang'),
+            sourceBadge: document.getElementById('source-badge'),
+            targetBadge: document.getElementById('target-badge'),
+            swapLangBtn: document.getElementById('swap-lang-btn'),
+            autoTranslateToggle: document.getElementById('auto-translate-toggle'),
+            micBtn: document.getElementById('mic-btn'),
+            micIcon: document.getElementById('mic-icon'),
+            micBtnLabel: document.getElementById('mic-btn-label'),
+            micPulseRing: document.getElementById('mic-pulse-ring'),
+            audioBars: document.getElementById('audio-bars'),
+            listeningStatus: document.getElementById('listening-status'),
+            speechInput: document.getElementById('speech-input'),
+            interimPreview: document.getElementById('interim-preview'),
+            clearInputBtn: document.getElementById('clear-input-btn'),
+            translateNowBtn: document.getElementById('translate-now-btn'),
+            resultSection: document.getElementById('result-section'),
+            loadingSection: document.getElementById('loading-section'),
+            translationDirectionLabel: document.getElementById('translation-direction-label'),
+            translatedText: document.getElementById('translated-text'),
+            translationPhonetic: document.getElementById('translation-phonetic'),
+            originalEcho: document.getElementById('original-echo'),
+            speakTranslationBtn: document.getElementById('speak-translation-btn'),
+            copyTranslationBtn: document.getElementById('copy-translation-btn'),
+            replyLangPill: document.getElementById('reply-lang-pill'),
+            suggestedReplyNative: document.getElementById('suggested-reply-native'),
+            suggestedReplyPhonetic: document.getElementById('suggested-reply-phonetic'),
+            suggestedReplyMeaning: document.getElementById('suggested-reply-meaning'),
+            speakReplyBtn: document.getElementById('speak-reply-btn'),
+            copyReplyBtn: document.getElementById('copy-reply-btn'),
+            historyList: document.getElementById('history-list'),
+            historyCount: document.getElementById('history-count'),
+            emptyHistoryState: document.getElementById('empty-history-state'),
+            clearHistoryBtn: document.getElementById('clear-history-btn'),
+            toastContainer: document.getElementById('toast-container')
+        };
+
+        // ==========================================
+        // 2. UI HELPERS & NOTIFICATIONS (NO ALERT)
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const colors = {
+                info: 'bg-[#1F1B16] text-gold-100 border-gold-500/50',
+                success: 'bg-gold-700 text-white border-gold-400',
+                warning: 'bg-amber-700 text-white border-amber-400',
+                error: 'bg-rose-700 text-white border-rose-400'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            els.toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function updateLanguageBadges() {
+            const src = LANGUAGES[state.sourceLang];
+            const tgt = LANGUAGES[state.targetLang];
+
+            els.sourceBadge.textContent = src.name;
+            els.sourceBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold ${src.badgeClass}`;
+
+            els.targetBadge.textContent = tgt.name;
+            els.targetBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold ${tgt.badgeClass}`;
+        }
+
+        // Language Selection & Swap
+        els.sourceLang.addEventListener('change', (e) => {
+            const newSource = e.target.value;
+            if (newSource === state.targetLang) {
+                state.targetLang = state.sourceLang;
+                els.targetLang.value = state.targetLang;
+            }
+            state.sourceLang = newSource;
+            updateLanguageBadges();
+            if (state.isListening) {
+                restartRecognitionWithNewLang();
+            }
+        });
+
+        els.targetLang.addEventListener('change', (e) => {
+            const newTarget = e.target.value;
+            if (newTarget === state.sourceLang) {
+                state.sourceLang = state.targetLang;
+                els.sourceLang.value = state.sourceLang;
+                if (state.isListening) restartRecognitionWithNewLang();
+            }
+            state.targetLang = newTarget;
+            updateLanguageBadges();
+        });
+
+        els.swapLangBtn.addEventListener('click', () => {
+            const temp = state.sourceLang;
+            state.sourceLang = state.targetLang;
+            state.targetLang = temp;
+
+            els.sourceLang.value = state.sourceLang;
+            els.targetLang.value = state.targetLang;
+            updateLanguageBadges();
+
+            if (state.isListening) {
+                restartRecognitionWithNewLang();
+            }
+            showToast(`Switched: Listening in ${LANGUAGES[state.sourceLang].name} → Translating to ${LANGUAGES[state.targetLang].name}`, 'info');
+        });
+
+        // ==========================================
+        // 3. WEB SPEECH API (VOICE RECOGNITION)
+        // ==========================================
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let autoTranslateTimer = null;
+
+        function setupRecognition() {
+            if (!SpeechRecognition) {
+                showToast('Live voice recognition is not supported in this browser. Please type your text below.', 'warning');
+                els.listeningStatus.textContent = 'Voice input unavailable in browser';
+                return null;
+            }
+
+            const rec = new SpeechRecognition();
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.lang = state.sourceLang;
+
+            rec.onstart = () => {
+                state.isListening = true;
+                updateMicUI(true);
+            };
+
+            rec.onresult = (event) => {
+                let interimTranscript = '';
+                let newFinal = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        newFinal += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                if (newFinal) {
+                    const currentVal = els.speechInput.value.trim();
+                    els.speechInput.value = (currentVal ? currentVal + ' ' : '') + newFinal.trim();
+                    els.interimPreview.classList.add('hidden');
+                    els.interimPreview.textContent = '';
+
+                    // Trigger auto-translation if enabled
+                    if (els.autoTranslateToggle.checked) {
+                        clearTimeout(autoTranslateTimer);
+                        autoTranslateTimer = setTimeout(() => {
+                            const textToTranslate = els.speechInput.value.trim();
+                            if (textToTranslate) {
+                                processTranslationAndReply(textToTranslate);
+                            }
+                        }, 900);
+                    }
+                }
+
+                if (interimTranscript) {
+                    els.interimPreview.textContent = `Hearing: "${interimTranscript}..."`;
+                    els.interimPreview.classList.remove('hidden');
+                }
+            };
+
+            rec.onerror = (event) => {
+                console.warn('Speech recognition error:', event.error);
+                if (event.error === 'not-allowed') {
+                    showToast('Microphone permission denied. Please allow mic access or type text.', 'error');
+                    stopListening();
+                } else if (event.error === 'no-speech') {
+                    els.listeningStatus.textContent = 'Listening... speak now';
+                } else {
+                    els.listeningStatus.textContent = `Mic paused (${event.error})`;
+                }
+            };
+
+            rec.onend = () => {
+                if (state.isListening) {
+                    try {
+                        rec.lang = state.sourceLang;
+                        rec.start();
+                    } catch (e) {
+                        stopListening();
+                    }
+                } else {
+                    updateMicUI(false);
+                }
+            };
+
+            return rec;
+        }
+
+        function updateMicUI(active) {
+            if (active) {
+                els.micBtn.classList.remove('from-gold-400', 'via-gold-500', 'to-gold-600', 'hover:from-gold-500', 'hover:to-gold-700');
+                els.micBtn.classList.add('from-amber-600', 'via-gold-600', 'to-amber-700', 'ring-4', 'ring-gold-300');
+                els.micPulseRing.classList.remove('hidden');
+                els.audioBars.classList.remove('hidden');
+                els.audioBars.classList.add('flex');
+                els.micBtnLabel.textContent = 'Stop Mic';
+                els.listeningStatus.textContent = `Listening in ${LANGUAGES[state.sourceLang].name}...`;
+                els.listeningStatus.classList.add('text-gold-700');
+                els.listeningStatus.classList.remove('text-[#7A6B57]');
+            } else {
+                els.micBtn.classList.add('from-gold-400', 'via-gold-500', 'to-gold-600', 'hover:from-gold-500', 'hover:to-gold-700');
+                els.micBtn.classList.remove('from-amber-600', 'via-gold-600', 'to-amber-700', 'ring-4', 'ring-gold-300');
+                els.micPulseRing.classList.add('hidden');
+                els.audioBars.classList.add('hidden');
+                els.audioBars.classList.remove('flex');
+                els.micBtnLabel.textContent = 'Tap to Listen';
+                els.listeningStatus.textContent = 'Ready to listen';
+                els.listeningStatus.classList.remove('text-gold-700');
+                els.listeningStatus.classList.add('text-[#7A6B57]');
+                els.interimPreview.classList.add('hidden');
+            }
+        }
+
+        function startListening() {
+            if (!recognition) {
+                recognition = setupRecognition();
+            }
+            if (!recognition) return;
+
+            try {
+                recognition.lang = state.sourceLang;
+                state.isListening = true;
+                recognition.start();
+            } catch (err) {
+                console.warn('Start error:', err);
+            }
+        }
+
+        function stopListening() {
+            state.isListening = false;
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {}
+            }
+            updateMicUI(false);
+        }
+
+        function restartRecognitionWithNewLang() {
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {}
+            }
+            els.listeningStatus.textContent = `Listening in ${LANGUAGES[state.sourceLang].name}...`;
+        }
+
+        els.micBtn.addEventListener('click', () => {
+            if (state.isListening) {
+                stopListening();
+                const text = els.speechInput.value.trim();
+                if (text) {
+                    processTranslationAndReply(text);
+                }
+            } else {
+                startListening();
+            }
+        });
+
+        // ==========================================
+        // 4. GEMINI API INTEGRATION (UNIVERSAL TRANSLATION + SMART REPLY)
+        // ==========================================
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        if (response.status === 429 || response.status >= 500) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error?.message || `API Error: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function processTranslationAndReply(inputText) {
+            const cleanText = inputText.trim();
+            if (!cleanText) {
+                showToast('Please speak or type something first.', 'warning');
+                return;
+            }
+
+            const srcInfo = LANGUAGES[state.sourceLang];
+            const tgtInfo = LANGUAGES[state.targetLang];
+
+            // Show Loading UI
+            els.loadingSection.classList.remove('hidden');
+            els.loadingSection.classList.add('grid');
+            els.resultSection.classList.add('hidden');
+            els.resultSection.classList.remove('grid');
+            els.translateNowBtn.disabled = true;
+            els.translateNowBtn.classList.add('opacity-70');
+
+            const systemInstruction = `You are a real-time bilingual conversational interpreter and polite reply coach helping anyone communicate effortlessly between Malayalam, Hindi, and English.
+The speaker just said something in ${srcInfo.name} (${srcInfo.nativeName}).
+The listener understands ${tgtInfo.name} (${tgtInfo.nativeName}).
+
+Important Rule: Do NOT assume or invent any personal name, city, or private profile details. Keep responses universal, natural, and adaptable so anyone can use them immediately. If the speaker asks a personal question like "What is your name?" ("നിങ്ങളുടെ പേരെന്താണ്?"), provide a clean universal template such as "എന്റെ പേര് [നിങ്ങളുടെ പേര്] എന്നാണ്" with phonetic guide "Ente peru [Your Name] ennanu". For everyday questions (directions, price, greetings, help, food, travel), provide natural, polite, ready-to-speak conversational replies.
+
+Your task:
+1. Translate the speaker's input accurately from ${srcInfo.name} into ${tgtInfo.name}.
+2. Provide a clear English phonetic transliteration/pronunciation guide for the ${tgtInfo.name} translation.
+3. Formulate a natural, polite, culturally appropriate conversational response in ${srcInfo.name} (the language the speaker used) so the user can reply back immediately.
+4. Provide an easy-to-read Latin/English phonetic pronunciation guide so anyone can read the ${srcInfo.name} reply aloud accurately.
+5. Provide the exact meaning of that suggested reply in ${tgtInfo.name}.`;
+
+            const payload = {
+                contents: [
+                    {
+                        role: 'user',
+                        parts: [{ text: `Speaker said (in ${srcInfo.name}): "${cleanText}"` }]
+                    }
+                ],
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                },
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            translatedText: {
+                                type: 'STRING',
+                                description: `Accurate translation of the input in ${tgtInfo.name} script.`
+                            },
+                            translationPhonetic: {
+                                type: 'STRING',
+                                description: 'Phonetic pronunciation guide of the translation in English script.'
+                            },
+                            suggestedReplyNative: {
+                                type: 'STRING',
+                                description: `Natural, polite universal reply in ${srcInfo.name} native script.`
+                            },
+                            suggestedReplyPhonetic: {
+                                type: 'STRING',
+                                description: `Clear phonetic pronunciation guide of the ${srcInfo.name} reply so the user can read it aloud easily.`
+                            },
+                            suggestedReplyMeaning: {
+                                type: 'STRING',
+                                description: `Exact meaning of the suggested reply in ${tgtInfo.name}.`
+                            }
+                        },
+                        required: [
+                            'translatedText',
+                            'translationPhonetic',
+                            'suggestedReplyNative',
+                            'suggestedReplyPhonetic',
+                            'suggestedReplyMeaning'
+                        ]
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const data = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) {
+                    throw new Error('Empty response received from AI.');
+                }
+
+                const parsed = JSON.parse(rawJson);
+
+                const resultRecord = {
+                    id: Date.now(),
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    sourceLang: state.sourceLang,
+                    targetLang: state.targetLang,
+                    originalText: cleanText,
+                    ...parsed
+                };
+
+                state.currentResult = resultRecord;
+                renderActiveResult(resultRecord);
+                addToHistory(resultRecord);
+
+            } catch (error) {
+                console.error('Translation error:', error);
+                showToast(`Could not process translation: ${error.message}`, 'error');
+            } finally {
+                els.loadingSection.classList.add('hidden');
+                els.loadingSection.classList.remove('grid');
+                els.translateNowBtn.disabled = false;
+                els.translateNowBtn.classList.remove('opacity-70');
+            }
+        }
+
+        function renderActiveResult(record) {
+            const srcInfo = LANGUAGES[record.sourceLang];
+            const tgtInfo = LANGUAGES[record.targetLang];
+
+            els.translationDirectionLabel.textContent = `${srcInfo.name} → ${tgtInfo.name}`;
+            els.translatedText.textContent = record.translatedText;
+            els.translationPhonetic.textContent = record.translationPhonetic ? `(${record.translationPhonetic})` : '';
+            els.originalEcho.textContent = record.originalText;
+
+            els.replyLangPill.textContent = srcInfo.name;
+            els.suggestedReplyNative.textContent = record.suggestedReplyNative;
+            els.suggestedReplyPhonetic.textContent = record.suggestedReplyPhonetic;
+            els.suggestedReplyMeaning.textContent = record.suggestedReplyMeaning;
+
+            els.resultSection.classList.remove('hidden');
+            els.resultSection.classList.add('grid');
+        }
+
+        // ==========================================
+        // 5. TEXT-TO-SPEECH (TTS) PLAYBACK
+        // ==========================================
+        let availableVoices = [];
+
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                availableVoices = window.speechSynthesis.getVoices();
+            }
+        }
+
+        loadVoices();
+        if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function speakText(text, langCode) {
+            if (!text) return;
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-speech is not supported in this browser.', 'warning');
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            // Strip square bracket placeholders if spoken aloud
+            const speakableText = text.replace(/\[.*?\]/g, '').replace(/\s+/g, ' ').trim();
+            const utterance = new SpeechSynthesisUtterance(speakableText || text);
+            utterance.lang = langCode;
+            utterance.rate = 0.92;
+
+            const prefs = LANGUAGES[langCode]?.voicePref || [langCode];
+            let matchedVoice = null;
+            for (const pref of prefs) {
+                matchedVoice = availableVoices.find(v => v.lang.toLowerCase().startsWith(pref.toLowerCase()));
+                if (matchedVoice) break;
+            }
+            if (matchedVoice) {
+                utterance.voice = matchedVoice;
+            }
+
+            utterance.onerror = (e) => {
+                console.warn('TTS playback issue:', e);
+                showToast(`Voice playback note: Your device may need a ${LANGUAGES[langCode]?.name || ''} TTS pack installed.`, 'info');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        els.speakTranslationBtn.addEventListener('click', () => {
+            if (state.currentResult) {
+                speakText(state.currentResult.translatedText, state.currentResult.targetLang);
+            }
+        });
+
+        els.speakReplyBtn.addEventListener('click', () => {
+            if (state.currentResult) {
+                speakText(state.currentResult.suggestedReplyNative, state.currentResult.sourceLang);
+            }
+        });
+
+        // ==========================================
+        // 6. CLIPBOARD COPY (IFRAME SAFE)
+        // ==========================================
+        function copyToClipboard(text, label) {
+            if (!text) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} copied to clipboard!`, 'success');
+            } catch (err) {
+                showToast('Unable to copy text.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        els.copyTranslationBtn.addEventListener('click', () => {
+            if (state.currentResult) {
+                copyToClipboard(state.currentResult.translatedText, 'Translation');
+            }
+        });
+
+        els.copyReplyBtn.addEventListener('click', () => {
+            if (state.currentResult) {
+                copyToClipboard(
+                    `${state.currentResult.suggestedReplyNative} (${state.currentResult.suggestedReplyPhonetic})`,
+                    'Suggested reply'
+                );
+            }
+        });
+
+        // ==========================================
+        // 7. CONVERSATION HISTORY MANAGEMENT
+        // ==========================================
+        function addToHistory(record) {
+            state.history.unshift(record);
+            if (state.history.length > 25) {
+                state.history.pop();
+            }
+            renderHistory();
+        }
+
+        function renderHistory() {
+            els.historyCount.textContent = state.history.length;
+
+            if (state.history.length === 0) {
+                els.historyList.innerHTML = '';
+                els.historyList.appendChild(els.emptyHistoryState);
+                els.emptyHistoryState.classList.remove('hidden');
+                return;
+            }
+
+            els.emptyHistoryState.classList.add('hidden');
+            els.historyList.innerHTML = state.history.map(item => {
+                const src = LANGUAGES[item.sourceLang];
+                const tgt = LANGUAGES[item.targetLang];
+
+                return `
+                    <div class="p-4 rounded-2xl bg-[#FDFBF7] hover:bg-gold-50/60 border border-gold-200/80 transition flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full font-bold ${src.badgeClass}">${src.name}</span>
+                                <span class="text-gold-600 font-bold">→</span>
+                                <span class="px-2 py-0.5 rounded-full font-bold ${tgt.badgeClass}">${tgt.name}</span>
+                            </div>
+                            <span class="text-[#8A7B66] font-medium">${escapeHtml(item.timestamp)}</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- Heard & Translated -->
+                            <div class="bg-white p-3 rounded-xl border border-gold-200/70">
+                                <p class="text-xs text-[#7A6B57] mb-1">Heard: <span class="text-[#1F1B16] font-semibold">${escapeHtml(item.originalText)}</span></p>
+                                <div class="flex items-start justify-between gap-2">
+                                    <p class="text-sm font-bold text-[#1F1B16]">${escapeHtml(item.translatedText)}</p>
+                                    <button type="button" onclick="speakText('${escapeHtml(item.translatedText).replace(/'/g, "\\'")}', '${item.targetLang}')"
+                                        class="shrink-0 p-1.5 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-800 border border-gold-200 transition" title="Listen to translation">
+                                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Suggested Reply -->
+                            <div class="bg-gradient-to-br from-white to-gold-50 border border-gold-300 p-3 rounded-xl">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-gold-700">Reply (${src.name}):</span>
+                                        <p class="text-sm font-bold text-[#1F1B16] mt-0.5">${escapeHtml(item.suggestedReplyNative)}</p>
+                                        <p class="text-xs text-gold-800 font-medium italic mt-0.5">${escapeHtml(item.suggestedReplyPhonetic)}</p>
+                                    </div>
+                                    <button type="button" onclick="speakText('${escapeHtml(item.suggestedReplyNative).replace(/'/g, "\\'")}', '${item.sourceLang}')"
+                                        class="shrink-0 p-1.5 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white shadow-xs transition" title="Speak reply">
+                                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        els.clearHistoryBtn.addEventListener('click', () => {
+            state.history = [];
+            renderHistory();
+            showToast('Conversation history cleared.', 'info');
+        });
+
+        // ==========================================
+        // 8. BUTTON & SAMPLE EVENT LISTENERS
+        // ==========================================
+        els.translateNowBtn.addEventListener('click', () => {
+            processTranslationAndReply(els.speechInput.value);
+        });
+
+        els.speechInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                processTranslationAndReply(els.speechInput.value);
+            }
+        });
+
+        els.clearInputBtn.addEventListener('click', () => {
+            els.speechInput.value = '';
+            els.interimPreview.classList.add('hidden');
+            els.speechInput.focus();
+        });
+
+        document.querySelectorAll('.sample-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sampleLang = btn.getAttribute('data-sample-lang');
+                const sampleText = btn.getAttribute('data-sample-text');
+
+                if (sampleLang === state.targetLang) {
+                    state.targetLang = state.sourceLang;
+                    els.targetLang.value = state.targetLang;
+                }
+                state.sourceLang = sampleLang;
+                els.sourceLang.value = sampleLang;
+                updateLanguageBadges();
+
+                els.speechInput.value = sampleText;
+                processTranslationAndReply(sampleText);
+            });
+        });
+
+        // Initialize badges on load
+        updateLanguageBadges();
+    </script>
+</body>
+</html>
