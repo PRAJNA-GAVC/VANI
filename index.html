@@ -3,83 +3,255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vani — Live Speech Translator</title>
+  <title>VANI — Live Speech Translator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
-      background-color: #FDFBF7;
-      color: #1F1B16;
+    :root {
+      --bg-ivory: #FAF7F0;
+      --surface-card: #FFFFFF;
+      --surface-sand: #F5F0E4;
+      --gold-primary: #8C6218;
+      --gold-antique: #B8860B;
+      --gold-highlight: linear-gradient(90deg, #8C6218, #D4AF37, #8C6218);
+      --text-espresso: #1A1712;
+      --text-charcoal: #332E26;
+      --text-taupe: #6E6557;
+      --border-subtle: rgba(184, 134, 11, 0.30);
+      --logo-dark: #14120E;
+      --logo-border: #C9A24D;
     }
-    .gold-gradient {
-      background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+
+    * {
+      box-sizing: border-box;
     }
-    .gold-border {
-      border-color: #E8DCC4;
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-ivory);
+      color: var(--text-charcoal);
+      font-family: 'Inter', 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .gold-shadow {
-      box-shadow: 0 10px 30px -10px rgba(184, 134, 11, 0.16);
+
+    .font-display-vani {
+      font-family: 'Cinzel', 'Oswald', serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
     }
-    .pulse-ring {
-      animation: pulseRing 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+
+    .font-heading-royal {
+      font-family: 'Oswald', 'Cinzel', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    @keyframes pulseRing {
-      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.65); }
-      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
-      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+
+    .font-eyebrow-royal {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .vani-card {
+      background-color: var(--surface-card);
+      border: 1.5px solid var(--gold-antique);
+      border-radius: 15px;
+      box-shadow: 0 6px 20px rgba(26, 23, 18, 0.08);
+    }
+
+    .vani-subtle-box {
+      background-color: var(--surface-sand);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .vani-logo-badge {
+      background-color: var(--logo-dark);
+      border: 1.5px solid var(--logo-border);
+      color: #D4AF37;
+      border-radius: 12px;
+    }
+
+    .vani-btn-primary {
+      background-color: var(--gold-primary);
+      color: #FFFFFF;
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 10px;
+      transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    }
+
+    .vani-btn-primary:hover {
+      background-color: #745012;
+      border-color: #745012;
+    }
+
+    .vani-btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .vani-btn-secondary {
+      background-color: transparent;
+      color: var(--gold-primary);
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 10px;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .vani-btn-secondary:hover {
+      background-color: var(--surface-sand);
+      color: #1A1712;
+    }
+
+    .vani-btn-secondary:active {
+      transform: scale(0.985);
+    }
+
+    .vani-speak-btn {
+      background-color: #F5F0E4;
+      color: #1A1712;
+      border: 1.5px solid #B8860B;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .vani-speak-btn:hover {
+      background-color: #8C6218;
+      border-color: #8C6218;
+      color: #FFFFFF;
+    }
+
+    .vani-speak-btn:active {
+      transform: scale(0.97);
+    }
+
+    .vani-speak-btn.speaking {
+      background-color: #14120E;
+      border-color: #D4AF37;
+      color: #D4AF37;
+    }
+
+    .vani-control {
+      background-color: #FFFFFF;
+      color: #1A1712;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      font-size: 15px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .vani-control:focus {
+      outline: none;
+      border-color: var(--gold-antique);
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.20);
+    }
+
+    .gold-rule {
+      height: 2px;
+      background: var(--gold-highlight);
+      border: 0;
+    }
+
+    .mic-active {
+      background-color: #14120E !important;
+      border-color: #C9A24D !important;
+      color: #D4AF37 !important;
+      box-shadow: 0 0 0 4px rgba(184, 134, 11, 0.25);
+    }
+
+    /* Mobile (< 640px) */
+    @media (max-width: 639px) {
+      html, body {
+        font-size: 14px;
+      }
+      .vani-card {
+        border-radius: 14px;
+      }
+    }
+
+    /* Tablet (640px – 1023px) */
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .vani-workspace {
+        gap: 1.25rem;
+      }
+    }
+
+    /* Laptop / Desktop (>= 1024px) */
+    @media (min-width: 1024px) {
+      .vani-workspace {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-[#FDFBF7] text-[#1F1B16]">
+<body class="flex flex-col justify-between min-h-dvh">
 
   <!-- Header -->
-  <header class="bg-white/95 backdrop-blur border-b gold-border sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-white font-bold text-base shadow-sm">
+  <header class="bg-white" style="border-bottom: 1.5px solid rgba(184, 134, 11, 0.30);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="vani-logo-badge w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center font-display-vani text-xl sm:text-2xl shrink-0">
           V
         </div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight text-[#1F1B16]">Vani</h1>
-          <p class="text-xs text-[#7A6F5D]">Malayalam · Hindi · English Speech Translator</p>
+          <h1 class="font-display-vani text-2xl sm:text-[26px] leading-none text-[#1A1712]">VANI</h1>
+          <p class="font-eyebrow-royal text-[11px] sm:text-xs text-[#6E6557] mt-1">
+            Malayalam · Hindi · English Translator
+          </p>
         </div>
       </div>
-      <span class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#FAF5E8] text-[#9A7214] border gold-border">
-        Gold &amp; White
+
+      <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F5F0E4] text-[#1A1712]" style="border: 1.5px solid rgba(184, 134, 11, 0.30);">
+        Royal Ivory &amp; Burnished Gold
       </span>
     </div>
+    <hr class="gold-rule" />
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 lg:py-8 space-y-5 sm:space-y-6 flex-1">
 
-    <!-- Language Bar -->
-    <section class="bg-white rounded-2xl border gold-border gold-shadow p-4 sm:p-5">
-      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="w-full md:w-auto flex-1">
-          <label for="sourceLang" class="block text-xs font-semibold uppercase tracking-wider text-[#8C7A5B] mb-1.5">
+    <!-- Language Selection & Swap Bar -->
+    <section class="vani-card p-4 sm:p-5 lg:p-6">
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-end gap-3.5 sm:gap-4">
+        <div>
+          <label for="sourceLang" class="block font-eyebrow-royal text-xs text-[#1A1712] mb-2">
             Incoming Speech
           </label>
-          <select id="sourceLang" class="w-full rounded-xl border gold-border bg-[#FDFBF7] px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D4AF37]">
+          <select id="sourceLang" class="vani-control w-full px-3.5 py-2.5 font-medium">
             <option value="ml-IN" selected>Malayalam (മലയാളം)</option>
             <option value="hi-IN">Hindi (हिन्दी)</option>
             <option value="en-US">English</option>
           </select>
         </div>
 
-        <button id="swapBtn" type="button" title="Swap languages"
-          class="mt-2 md:mt-5 px-4 py-2.5 rounded-xl border gold-border bg-[#FAF5E8] hover:bg-[#F3E8CC] active:scale-95 text-[#9A7214] font-semibold text-sm transition cursor-pointer">
-          ⇄ Swap
-        </button>
+        <div class="flex justify-center">
+          <button id="swapBtn" type="button" title="Swap languages (Alt + S)"
+            class="vani-btn-secondary w-full md:w-auto px-4 py-2.5 text-sm font-semibold cursor-pointer">
+            ⇄ Swap
+          </button>
+        </div>
 
-        <div class="w-full md:w-auto flex-1">
-          <label for="targetLang" class="block text-xs font-semibold uppercase tracking-wider text-[#8C7A5B] mb-1.5">
+        <div>
+          <label for="targetLang" class="block font-eyebrow-royal text-xs text-[#1A1712] mb-2">
             Translated Speech
           </label>
-          <select id="targetLang" class="w-full rounded-xl border gold-border bg-[#FDFBF7] px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D4AF37]">
+          <select id="targetLang" class="vani-control w-full px-3.5 py-2.5 font-medium">
             <option value="en-US" selected>English</option>
             <option value="hi-IN">Hindi (हिन्दी)</option>
             <option value="ml-IN">Malayalam (മലയാളം)</option>
@@ -88,61 +260,77 @@
       </div>
     </section>
 
-    <!-- Status / Error Notice -->
-    <div id="diagnosticBanner" class="hidden rounded-xl border border-[#E6C875] bg-[#FFF9E6] px-4 py-3 text-xs text-[#5C4308] leading-relaxed"></div>
+    <!-- Diagnostic / Status Banner -->
+    <div id="diagnosticBanner" class="hidden vani-subtle-box px-4 py-3 text-sm text-[#1A1712]"></div>
 
-    <!-- Incoming & Translated Speech Cards -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Two-Column Translation Panels -->
+    <div class="vani-workspace grid grid-cols-1 gap-5">
 
-      <!-- Incoming Speech -->
-      <section class="bg-white rounded-2xl border gold-border gold-shadow p-5 flex flex-col justify-between space-y-4">
+      <!-- Incoming Speech Card -->
+      <section class="vani-card p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4">
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-[#8C7A5B]">Incoming Speech</h2>
-            <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-[#F5F2EB] text-[#6E624E]">Ready</span>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-heading-royal text-base sm:text-lg text-[#1A1712]">Incoming Speech</h2>
+            <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F0E4] text-[#1A1712]" style="border: 1.5px solid rgba(184, 134, 11, 0.30);">
+              Ready
+            </span>
           </div>
 
           <textarea id="inputText" rows="6"
             placeholder="Speak with Live Mic (translates when you stop) or type/paste text and tap Translate..."
-            class="w-full rounded-xl border gold-border bg-[#FDFBF7] p-3.5 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"></textarea>
+            class="vani-control w-full p-3.5 sm:p-4 text-[15px] leading-relaxed resize-y min-h-[145px] sm:min-h-[165px]"></textarea>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
           <button id="micBtn" type="button"
-            class="flex-1 min-w-[160px] py-3 px-4 rounded-xl gold-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer">
+            class="vani-btn-primary flex-1 py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
             <span id="micIcon">🎙️</span>
             <span id="micLabel">Start Live Mic</span>
           </button>
-          <button id="translateBtn" type="button"
-            class="py-3 px-4 rounded-xl bg-[#1F1B16] hover:bg-[#332C23] text-[#F9E7A8] font-semibold text-sm transition cursor-pointer">
-            Translate
-          </button>
-          <button id="clearBtn" type="button"
-            class="py-3 px-3.5 rounded-xl border gold-border bg-white hover:bg-[#FAF5E8] text-[#1F1B16] font-semibold text-sm transition cursor-pointer">
-            Clear
-          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button id="translateBtn" type="button" title="Translate (Ctrl/Cmd + Enter)"
+              class="vani-btn-secondary flex-1 sm:flex-initial py-3 px-4 text-sm font-semibold cursor-pointer">
+              Translate
+            </button>
+            <button id="clearBtn" type="button"
+              class="vani-btn-secondary flex-1 sm:flex-initial py-3 px-4 text-sm font-semibold cursor-pointer">
+              Clear
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Translated Speech -->
-      <section class="bg-white rounded-2xl border gold-border gold-shadow p-5 flex flex-col justify-between space-y-4">
+      <!-- Translated Speech Card -->
+      <section class="vani-card p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4">
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-[#8C7A5B]">Translated Speech</h2>
-            <button id="speakTranslationBtn" type="button"
-              class="text-xs font-semibold text-[#9A7214] hover:underline cursor-pointer">
-              🔊 Speak
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-heading-royal text-base sm:text-lg text-[#1A1712]">Translated Speech</h2>
+              <span id="pairLabel" class="font-eyebrow-royal text-[11px] text-[#6E6557]">
+                ML → EN
+              </span>
+            </div>
+
+            <button id="speakTranslationBtn" type="button" title="Speak translated text aloud"
+              class="vani-speak-btn cursor-pointer">
+              <span id="speakIcon">🔊</span>
+              <span id="speakLabel">Speak</span>
             </button>
           </div>
 
-          <div id="translationOutput" class="min-h-[164px] rounded-xl bg-[#FAF5E8]/70 border border-[#EFE3C8] p-4 text-lg font-medium text-[#1F1B16] leading-relaxed">
+          <div id="translationOutput"
+            class="vani-subtle-box min-h-[145px] sm:min-h-[165px] p-4 sm:p-5 text-base sm:text-lg font-medium text-[#1A1712] leading-relaxed break-words">
             Translation will appear here...
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <span class="text-xs text-[#6E6557]">
+            Shortcut: <strong class="text-[#1A1712]">Ctrl/Cmd + Enter</strong> · <strong class="text-[#1A1712]">Alt + S</strong> to swap
+          </span>
           <button id="copyTranslationBtn" type="button"
-            class="py-2.5 px-4 rounded-xl border gold-border bg-white hover:bg-[#FAF5E8] text-sm font-medium transition cursor-pointer">
+            class="vani-btn-secondary py-2.5 px-4 text-sm font-semibold cursor-pointer">
             Copy Translation
           </button>
         </div>
@@ -151,8 +339,12 @@
     </div>
   </main>
 
-  <footer class="border-t gold-border bg-white py-3.5 text-center text-xs text-[#7A6F5D]">
-    Vani · Live Speech Translator
+  <!-- Footer -->
+  <footer class="bg-white mt-4" style="border-top: 1.5px solid rgba(184, 134, 11, 0.30);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6E6557]">
+      <span class="font-display-vani text-xs text-[#1A1712]">VANI</span>
+      <span>Responsive across Mobile, Tablet &amp; Laptop · Daylight Royal Ivory &amp; Burnished Gold</span>
+    </div>
   </footer>
 
   <script>
@@ -162,24 +354,39 @@
       'en-US': 'en'
     };
 
+    const SHORT_UPPER = {
+      'ml-IN': 'ML',
+      'hi-IN': 'HI',
+      'en-US': 'EN'
+    };
+
     const sourceLangEl = document.getElementById('sourceLang');
     const targetLangEl = document.getElementById('targetLang');
     const swapBtn = document.getElementById('swapBtn');
     const translateBtn = document.getElementById('translateBtn');
     const inputTextEl = document.getElementById('inputText');
     const translationEl = document.getElementById('translationOutput');
+    const pairLabelEl = document.getElementById('pairLabel');
     const statusBadgeEl = document.getElementById('statusBadge');
     const diagnosticBanner = document.getElementById('diagnosticBanner');
     const micBtn = document.getElementById('micBtn');
     const micLabel = document.getElementById('micLabel');
+    const speakBtn = document.getElementById('speakTranslationBtn');
+    const speakLabel = document.getElementById('speakLabel');
 
     let activeController = null;
     let finalTranscript = '';
     let isListening = false;
     let recognition = null;
     let availableVoices = [];
+    let fallbackAudio = null;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function updatePairBadge() {
+      pairLabelEl.textContent = `${SHORT_UPPER[sourceLangEl.value] || 'ML'} → ${SHORT_UPPER[targetLangEl.value] || 'EN'}`;
+    }
+    updatePairBadge();
 
     function loadVoices() {
       if ('speechSynthesis' in window) {
@@ -199,6 +406,21 @@
     function clearDiagnostic() {
       diagnosticBanner.textContent = '';
       diagnosticBanner.classList.add('hidden');
+    }
+
+    function stopAllSpeech() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      if (fallbackAudio) {
+        try {
+          fallbackAudio.pause();
+          fallbackAudio.currentTime = 0;
+        } catch (_) {}
+        fallbackAudio = null;
+      }
+      speakBtn.classList.remove('speaking');
+      speakLabel.textContent = 'Speak';
     }
 
     async function fetchNeuralTranslate(text, fromShort, toShort, signal) {
@@ -231,6 +453,7 @@
       const raw = inputTextEl.value.trim();
       const srcCode = sourceLangEl.value;
       const tgtCode = targetLangEl.value;
+      updatePairBadge();
 
       if (activeController) {
         activeController.abort();
@@ -275,7 +498,7 @@
       } catch (err) {
         if (err.name === 'AbortError') {
           statusBadgeEl.textContent = 'Timed out';
-          showDiagnostic('Translation took too long. Tap Translate to try again.');
+          showDiagnostic('Translation timed out. Tap Translate to try again.');
         } else {
           statusBadgeEl.textContent = 'Error';
           showDiagnostic('Could not translate text: ' + err.message);
@@ -286,48 +509,87 @@
       }
     }
 
+    function playCloudAudioFallback(spokenText, shortLang) {
+      const chunks = spokenText.match(/.{1,180}(?:\s+|$)/g) || [spokenText];
+      let index = 0;
+
+      const playNextChunk = () => {
+        if (index >= chunks.length) {
+          stopAllSpeech();
+          return;
+        }
+        const chunk = chunks[index++].trim();
+        if (!chunk) {
+          playNextChunk();
+          return;
+        }
+
+        const audioUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(chunk)}`;
+        fallbackAudio = new Audio(audioUrl);
+        fallbackAudio.onended = playNextChunk;
+        fallbackAudio.onerror = () => {
+          stopAllSpeech();
+          showDiagnostic(`Unable to play ${shortLang.toUpperCase()} audio on this browser/network.`);
+        };
+        fallbackAudio.play().catch(() => {
+          stopAllSpeech();
+          showDiagnostic(`Audio playback was blocked or unavailable for ${shortLang.toUpperCase()}.`);
+        });
+      };
+
+      speakBtn.classList.add('speaking');
+      speakLabel.textContent = 'Speaking...';
+      playNextChunk();
+    }
+
     function speakTranslatedText() {
       const rawText = translationEl.textContent.trim();
-      if (!rawText || rawText === 'Translation will appear here...') return;
+      if (!rawText || rawText === 'Translation will appear here...') {
+        showDiagnostic('Nothing to speak yet. Translate text first.');
+        return;
+      }
 
-      // Strip standalone punctuation like "?" so TTS doesn't just read a question mark
-      const spokenText = rawText.replace(/^[\s?.!।,;:]+|[\s?.!।,;:]+$/g, '').trim();
+      if (speakBtn.classList.contains('speaking')) {
+        stopAllSpeech();
+        return;
+      }
+
+      const spokenText = rawText
+        .replace(/[?.!।,;:…]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
       if (!spokenText) {
-        showDiagnostic('There are no spoken words to read aloud—only punctuation.');
-        return;
-      }
-
-      if (!('speechSynthesis' in window)) {
-        showDiagnostic('Text-to-speech is not supported in this browser.');
-        return;
-      }
-
-      loadVoices();
-      const langCode = targetLangEl.value;
-      const shortLang = (LANG_MAP[langCode] || 'en').toLowerCase();
-
-      const matchingVoice = availableVoices.find(v =>
-        v.lang && v.lang.toLowerCase().startsWith(shortLang)
-      );
-
-      if (!matchingVoice && shortLang === 'ml') {
-        showDiagnostic(
-          'No Malayalam (ml-IN) voice is installed on this device/browser, so Malayalam cannot be spoken aloud here. Try Hindi or English speech, or install a Malayalam TTS voice in your OS/browser settings.'
-        );
+        showDiagnostic('Only punctuation found—no spoken words to read aloud.');
         return;
       }
 
       clearDiagnostic();
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(spokenText);
-      utter.lang = matchingVoice ? matchingVoice.lang : langCode;
-      if (matchingVoice) utter.voice = matchingVoice;
+      const langCode = targetLangEl.value;
+      const shortLang = (LANG_MAP[langCode] || 'en').toLowerCase();
 
-      utter.onerror = (event) => {
-        showDiagnostic('Speech playback error (' + (event.error || 'unknown') + ') for ' + langCode + '.');
-      };
+      loadVoices();
+      const matchingVoice = availableVoices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith(shortLang)
+      );
 
-      window.speechSynthesis.speak(utter);
+      if ('speechSynthesis' in window && matchingVoice) {
+        stopAllSpeech();
+        speakBtn.classList.add('speaking');
+        speakLabel.textContent = 'Speaking...';
+
+        const utter = new SpeechSynthesisUtterance(spokenText);
+        utter.lang = matchingVoice.lang;
+        utter.voice = matchingVoice;
+        utter.onend = () => stopAllSpeech();
+        utter.onerror = () => {
+          playCloudAudioFallback(spokenText, shortLang);
+        };
+        window.speechSynthesis.speak(utter);
+      } else {
+        stopAllSpeech();
+        playCloudAudioFallback(spokenText, shortLang);
+      }
     }
 
     function restartMicIfActive() {
@@ -341,6 +603,7 @@
     }
 
     function swapLanguages() {
+      stopAllSpeech();
       const prevSource = sourceLangEl.value;
       const prevTarget = targetLangEl.value;
 
@@ -352,6 +615,7 @@
         targetLangEl.value = prevSource;
       }
 
+      updatePairBadge();
       clearDiagnostic();
       restartMicIfActive();
       if (inputTextEl.value.trim()) {
@@ -366,6 +630,7 @@
       if (sourceLangEl.value === targetLangEl.value) {
         targetLangEl.value = sourceLangEl.value === 'ml-IN' ? 'en-US' : 'ml-IN';
       }
+      updatePairBadge();
       clearDiagnostic();
       restartMicIfActive();
       if (inputTextEl.value.trim()) {
@@ -374,10 +639,12 @@
     });
 
     targetLangEl.addEventListener('change', () => {
+      stopAllSpeech();
       if (targetLangEl.value === sourceLangEl.value) {
         sourceLangEl.value = targetLangEl.value === 'ml-IN' ? 'hi-IN' : 'ml-IN';
         restartMicIfActive();
       }
+      updatePairBadge();
       clearDiagnostic();
       if (inputTextEl.value.trim()) {
         runTranslation();
@@ -388,7 +655,22 @@
       finalTranscript = inputTextEl.value;
     });
 
+    inputTextEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runTranslation();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        swapLanguages();
+      }
+    });
+
     document.getElementById('clearBtn').addEventListener('click', () => {
+      stopAllSpeech();
       finalTranscript = '';
       inputTextEl.value = '';
       translationEl.textContent = 'Translation will appear here...';
@@ -396,7 +678,7 @@
       if (!isListening) statusBadgeEl.textContent = 'Ready';
     });
 
-    document.getElementById('speakTranslationBtn').addEventListener('click', speakTranslatedText);
+    speakBtn.addEventListener('click', speakTranslatedText);
 
     document.getElementById('copyTranslationBtn').addEventListener('click', () => {
       const text = translationEl.textContent.trim();
@@ -411,6 +693,7 @@
     });
 
     function startMic() {
+      stopAllSpeech();
       clearDiagnostic();
       if (!SpeechRecognition) {
         showDiagnostic('Speech recognition is not supported in this browser. Type or paste text and tap Translate.');
@@ -426,9 +709,9 @@
 
         recognition.onstart = () => {
           isListening = true;
-          micBtn.classList.add('pulse-ring');
+          micBtn.classList.add('mic-active');
           micLabel.textContent = 'Listening... Tap to Stop';
-          statusBadgeEl.textContent = 'Listening (' + sourceLangEl.value + ')';
+          statusBadgeEl.textContent = 'Listening (' + (SHORT_UPPER[sourceLangEl.value] || '') + ')';
         };
 
         recognition.onresult = (event) => {
@@ -446,17 +729,17 @@
 
         recognition.onerror = (event) => {
           isListening = false;
-          micBtn.classList.remove('pulse-ring');
+          micBtn.classList.remove('mic-active');
           micLabel.textContent = 'Start Live Mic';
           statusBadgeEl.textContent = 'Ready';
           if (event.error !== 'no-speech' && event.error !== 'aborted') {
-            showDiagnostic(`Speech recognition error (${event.error}) for ${sourceLangEl.value}. You can still type or paste text and tap Translate.`);
+            showDiagnostic(`Speech recognition error (${event.error}) for ${sourceLangEl.value}. Type or paste text and tap Translate.`);
           }
         };
 
         recognition.onend = () => {
           isListening = false;
-          micBtn.classList.remove('pulse-ring');
+          micBtn.classList.remove('mic-active');
           micLabel.textContent = 'Start Live Mic';
           statusBadgeEl.textContent = 'Ready';
           if (inputTextEl.value.trim()) {
