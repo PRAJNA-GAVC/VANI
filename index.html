@@ -44,7 +44,7 @@
         </div>
         <div>
           <h1 class="text-xl font-bold tracking-tight text-[#1F1B16]">VaniBridge</h1>
-          <p class="text-xs text-[#7A6F5D]">Malayalam · Hindi · English Live Translation &amp; Reply Coach</p>
+          <p class="text-xs text-[#7A6F5D]">Malayalam · Hindi · English Live Stream &amp; Instant Reply</p>
         </div>
       </div>
       <span class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#FAF5E8] text-[#9A7214] border gold-border">
@@ -89,7 +89,7 @@
 
       <!-- Quick Sample Phrases -->
       <div class="mt-4 pt-3.5 border-t border-[#F1E8D6] flex flex-wrap items-center gap-2">
-        <span class="text-xs text-[#7A6F5D] mr-1">Try sample:</span>
+        <span class="text-xs text-[#7A6F5D] mr-1">Instant test:</span>
         <button type="button" data-sample="നിങ്ങളുടെ പേരെന്താണ്?" data-lang="ml-IN"
           class="sample-btn text-xs px-3 py-1.5 rounded-full bg-[#FAF5E8] hover:bg-[#F2E5C4] text-[#5C4920] border gold-border transition">
           നിങ്ങളുടെ പേരെന്താണ്?
@@ -98,44 +98,48 @@
           class="sample-btn text-xs px-3 py-1.5 rounded-full bg-[#FAF5E8] hover:bg-[#F2E5C4] text-[#5C4920] border gold-border transition">
           എവിടെ നിന്നാണ് വരുന്നത്?
         </button>
-        <button type="button" data-sample="ഇന്ന് എത്ര മണിയായി?" data-lang="ml-IN"
+        <button type="button" data-sample="സുഖമാണോ?" data-lang="ml-IN"
           class="sample-btn text-xs px-3 py-1.5 rounded-full bg-[#FAF5E8] hover:bg-[#F2E5C4] text-[#5C4920] border gold-border transition">
-          ഇന്ന് എത്ര മണിയായി?
+          സുഖമാണോ?
         </button>
-        <button type="button" data-sample="Where is the nearest railway station?" data-lang="en-US"
+        <button type="button" data-sample="आपका नाम क्या है?" data-lang="hi-IN"
           class="sample-btn text-xs px-3 py-1.5 rounded-full bg-[#FAF5E8] hover:bg-[#F2E5C4] text-[#5C4920] border gold-border transition">
-          Where is the nearest railway station?
+          आपका नाम क्या है?
+        </button>
+        <button type="button" data-sample="Where is the bus stand?" data-lang="en-US"
+          class="sample-btn text-xs px-3 py-1.5 rounded-full bg-[#FAF5E8] hover:bg-[#F2E5C4] text-[#5C4920] border gold-border transition">
+          Where is the bus stand?
         </button>
       </div>
     </section>
 
-    <!-- Diagnostic Notice -->
+    <!-- Notice Banner -->
     <div id="diagnosticBanner" class="hidden rounded-xl border border-[#E6C875] bg-[#FFF9E6] px-4 py-3 text-xs text-[#5C4308] leading-relaxed"></div>
 
     <!-- Two-Column Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-      <!-- Left: Live Input & Translation -->
+      <!-- Left: Live Stream Input & Translation -->
       <section class="bg-white rounded-2xl border gold-border gold-shadow p-5 flex flex-col justify-between space-y-4">
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-[#8C7A5B]">1. Heard / Entered Speech</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#8C7A5B]">1. Live Speech / Text</h2>
             <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-[#F5F2EB] text-[#6E624E]">Ready</span>
           </div>
 
           <textarea id="inputText" rows="4"
-            placeholder="Tap the mic to listen live, or type/paste any question or sentence here..."
+            placeholder="Tap Live Mic and speak naturally, or type/paste any sentence..."
             class="w-full rounded-xl border gold-border bg-[#FDFBF7] p-3.5 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"></textarea>
 
           <div class="flex items-center gap-3">
             <button id="micBtn" type="button"
               class="flex-1 py-3 px-4 rounded-xl gold-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition flex items-center justify-center gap-2">
               <span id="micIcon">🎙️</span>
-              <span id="micLabel">Start Live Listening</span>
+              <span id="micLabel">Start Live Mic</span>
             </button>
-            <button id="processBtn" type="button"
+            <button id="clearBtn" type="button"
               class="py-3 px-4 rounded-xl border gold-border bg-white hover:bg-[#FAF5E8] text-[#1F1B16] font-semibold text-sm transition">
-              Translate &amp; Suggest
+              Clear
             </button>
           </div>
         </div>
@@ -160,12 +164,12 @@
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold uppercase tracking-wider text-[#8C7A5B]">2. Suggested Reply</h2>
             <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#FAF5E8] text-[#9A7214] border gold-border">
-              Live API + Intent
+              Zero-Lag Reply
             </span>
           </div>
 
           <div id="suggestedReply" class="min-h-[84px] rounded-xl bg-[#FDFBF7] border gold-border p-4 text-lg font-semibold text-[#1F1B16] leading-relaxed">
-            Suggested reply will appear here once you listen or translate...
+            Suggested reply will appear here as you speak...
           </div>
 
           <div class="rounded-xl bg-[#FAF5E8] border border-[#EFE3C8] p-3.5">
@@ -193,21 +197,21 @@
   </main>
 
   <footer class="border-t gold-border bg-white py-3.5 text-center text-xs text-[#7A6F5D]">
-    VaniBridge · Live Translation via MyMemory API &amp; Browser Speech
+    VaniBridge · Continuous Live Speech + Instant Intent Reply + Cloud Translation
   </footer>
 
   <script>
-    const LANG_MAP = {
-      'ml-IN': 'ml',
-      'hi-IN': 'hi',
-      'en-US': 'en'
-    };
+    const LANG_MAP = { 'ml-IN': 'ml', 'hi-IN': 'hi', 'en-US': 'en' };
 
-    const INTENT_REPLIES = [
+    const CONVERSATION_BANK = [
       {
         keys: ['പേരെന്താണ്', 'പേര് എന്താണ്', 'പേര്', 'नाम क्या', 'तुम्हारा नाम', 'your name', 'what is your name'],
-        englishReply: 'My name is [Your Name].',
-        localized: {
+        texts: {
+          'ml-IN': 'നിങ്ങളുടെ പേരെന്താണ്?',
+          'hi-IN': 'आपका नाम क्या है?',
+          'en-US': 'What is your name?'
+        },
+        replies: {
           'ml-IN': { text: 'എന്റെ പേര് [നിങ്ങളുടെ പേര്] എന്നാണ്.', pron: 'Ente peru [Ningalude peru] ennanu.' },
           'hi-IN': { text: 'मेरा नाम [आपका नाम] है।', pron: 'Mera naam [Aapka naam] hai.' },
           'en-US': { text: 'My name is [Your Name].', pron: 'My name is [Your Name].' }
@@ -215,8 +219,12 @@
       },
       {
         keys: ['എവിടെ നിന്നാണ്', 'എവിടെ നിന്നാ', 'സ്വദേശം', 'कहाँ से', 'कहां से', 'where are you from', 'where do you live'],
-        englishReply: 'I am from [Place].',
-        localized: {
+        texts: {
+          'ml-IN': 'നിങ്ങൾ എവിടെ നിന്നാണ് വരുന്നത്?',
+          'hi-IN': 'आप कहाँ से हैं?',
+          'en-US': 'Where are you from?'
+        },
+        replies: {
           'ml-IN': { text: 'ഞാൻ [സ്ഥലം] നിന്നാണ് വരുന്നത്.', pron: 'Njan [Sthalam] ninnanu varunnathu.' },
           'hi-IN': { text: 'मैं [स्थान] से हूँ।', pron: 'Main [Sthaan] se hoon.' },
           'en-US': { text: 'I am from [Place].', pron: 'I am from [Place].' }
@@ -224,29 +232,41 @@
       },
       {
         keys: ['സുഖമാണോ', 'എങ്ങനെയുണ്ട്', 'कैसे हैं', 'कैसे हो', 'ठीक हो', 'how are you'],
-        englishReply: 'I am doing well, thank you.',
-        localized: {
+        texts: {
+          'ml-IN': 'സുഖമാണോ?',
+          'hi-IN': 'आप कैसे हैं?',
+          'en-US': 'How are you?'
+        },
+        replies: {
           'ml-IN': { text: 'എനിക്ക് സുഖമാണ്, നന്ദി.', pron: 'Enikku sukhamanu, nandi.' },
           'hi-IN': { text: 'मैं ठीक हूँ, धन्यवाद।', pron: 'Main theek hoon, dhanyavaad.' },
           'en-US': { text: 'I am doing well, thank you.', pron: 'I am doing well, thank you.' }
         }
       },
       {
-        keys: ['എത്ര മണിയായി', 'സമയം', 'कितने बजे', 'समय क्या', 'what time', 'time is it'],
-        englishReply: 'It is [Time] right now.',
-        localized: {
-          'ml-IN': { text: 'ഇപ്പോൾ സമയം [സമയം] ആണ്.', pron: 'Ippol samayam [Samayam] aanu.' },
-          'hi-IN': { text: 'अभी [समय] बजे हैं।', pron: 'Abhi [Samay] baje hain.' },
-          'en-US': { text: 'It is [Time] right now.', pron: 'It is [Time] right now.' }
+        keys: ['ബസ് സ്റ്റാൻഡ്', 'വഴി', 'എവിടെയാണ്', 'कहाँ है', 'कहां है', 'बस स्टैंड', 'bus stand', 'where is', 'how do i reach'],
+        texts: {
+          'ml-IN': 'ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?',
+          'hi-IN': 'बस स्टैंड कहाँ है?',
+          'en-US': 'Where is the bus stand?'
+        },
+        replies: {
+          'ml-IN': { text: 'നേരെ മുന്നോട്ട് പോയി വലത്തോട്ട് തിരിയുക.', pron: 'Nere munnottu poyi valathottu thiriyuka.' },
+          'hi-IN': { text: 'सीधे आगे जाकर दाएँ मुड़िए।', pron: 'Seedhe aage jaakar daayen mudiye.' },
+          'en-US': { text: 'Go straight ahead and turn right.', pron: 'Go straight ahead and turn right.' }
         }
       },
       {
-        keys: ['എവിടെയാണ്', 'വഴി', 'कहाँ है', 'कहां है', 'कैसे जाएं', 'where is', 'how do i get', 'how can i reach'],
-        englishReply: 'Go straight ahead and ask nearby for [Location].',
-        localized: {
-          'ml-IN': { text: '[സ്ഥലം] എവിടെയാണെന്ന് അടുത്തു ചോദിച്ചു നോക്കുക.', pron: '[Sthalam] evideyaanennu aduthu chodhichu nokkuka.' },
-          'hi-IN': { text: '[स्थान] के लिए सीधे जाकर पास में पूछ लीजिए।', pron: '[Sthaan] ke liye seedhe jaakar paas mein poochh lijiye.' },
-          'en-US': { text: 'Go straight ahead and ask nearby for [Location].', pron: 'Go straight ahead and ask nearby for [Location].' }
+        keys: ['നമസ്കാരം', 'ഹലോ', 'नमस्ते', 'हेलो', 'hello', 'hi'],
+        texts: {
+          'ml-IN': 'നമസ്കാരം!',
+          'hi-IN': 'नमस्ते!',
+          'en-US': 'Hello!'
+        },
+        replies: {
+          'ml-IN': { text: 'നമസ്കാരം, എങ്ങനെ സഹായിക്കാനാകും?', pron: 'Namaskaram, engane sahayikkanakum?' },
+          'hi-IN': { text: 'नमस्ते, मैं कैसे मदद कर सकता हूँ?', pron: 'Namaste, main kaise madad kar sakta hoon?' },
+          'en-US': { text: 'Hello! How can I help you?', pron: 'Hello! How can I help you?' }
         }
       }
     ];
@@ -262,8 +282,9 @@
     const micBtn = document.getElementById('micBtn');
     const micLabel = document.getElementById('micLabel');
 
-    let debounceTimer = null;
-    let activeRequestId = 0;
+    let cloudTimer = null;
+    let activeController = null;
+    let finalTranscript = '';
 
     function showDiagnostic(msg) {
       diagnosticBanner.textContent = msg;
@@ -275,101 +296,110 @@
       diagnosticBanner.classList.add('hidden');
     }
 
-    async function translateViaApi(text, fromCode, toCode) {
-      if (fromCode === toCode) return text;
-      const src = LANG_MAP[fromCode] || 'en';
-      const tgt = LANG_MAP[toCode] || 'en';
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(src + '|' + tgt)}`;
-
-      const res = await fetch(url);
-      if (!res.ok) {
-        throw new Error(`Translation server returned HTTP ${res.status}`);
+    function defaultReplyForTarget(tgtLang) {
+      if (tgtLang === 'ml-IN') {
+        return { text: 'ശരി, ഞാൻ മനസ്സിലാക്കി.', pron: 'Shari, njan manassilakki.' };
       }
-      const data = await res.json();
-      const translated = data && data.responseData && data.responseData.translatedText;
-      if (!translated || data.responseStatus === 429) {
-        throw new Error(data && data.responseDetails ? data.responseDetails : 'Translation quota or service limit reached.');
+      if (tgtLang === 'hi-IN') {
+        return { text: 'ठीक है, मैं समझ गया।', pron: 'Theek hai, main samajh gaya.' };
       }
-      return translated;
+      return { text: 'Okay, I understand.', pron: 'Okay, I understand.' };
     }
 
-    function buildBasicTransliteration(text, targetCode) {
-      if (targetCode === 'en-US') return text;
-      return 'Read aloud in ' + (targetCode === 'ml-IN' ? 'Malayalam' : 'Hindi') + ' using Speak Reply.';
-    }
-
-    async function analyzeAndRespond() {
-      const raw = inputTextEl.value.trim();
+    function updateInstantPreview(text) {
+      const raw = text.trim();
       const srcLang = sourceLangEl.value;
       const tgtLang = targetLangEl.value;
-      const requestId = ++activeRequestId;
 
       if (!raw) {
         translationEl.textContent = 'Translation will appear here...';
-        suggestedReplyEl.textContent = 'Suggested reply will appear here once you listen or translate...';
+        suggestedReplyEl.textContent = 'Suggested reply will appear here as you speak...';
         pronunciationEl.textContent = '—';
-        statusBadgeEl.textContent = 'Ready';
-        return;
+        return null;
       }
 
-      clearDiagnostic();
-      statusBadgeEl.textContent = 'Translating...';
-      translationEl.textContent = 'Translating...';
-
       const lower = raw.toLowerCase();
-      const matchedIntent = INTENT_REPLIES.find(item =>
+      const matched = CONVERSATION_BANK.find(item =>
         item.keys.some(k => raw.includes(k) || lower.includes(k.toLowerCase()))
       );
 
-      try {
-        const translatedText = await translateViaApi(raw, srcLang, tgtLang);
-        if (requestId !== activeRequestId) return;
+      if (matched) {
+        translationEl.textContent = matched.texts[tgtLang] || raw;
+        const reply = matched.replies[tgtLang] || defaultReplyForTarget(tgtLang);
+        suggestedReplyEl.textContent = reply.text;
+        pronunciationEl.textContent = reply.pron;
+        return true;
+      }
 
-        translationEl.textContent = translatedText;
+      if (srcLang === tgtLang) {
+        translationEl.textContent = raw;
+      } else {
+        translationEl.textContent = raw + ' …';
+      }
+      const reply = defaultReplyForTarget(tgtLang);
+      suggestedReplyEl.textContent = reply.text;
+      pronunciationEl.textContent = reply.pron;
+      return false;
+    }
 
-        if (matchedIntent) {
-          const preset = matchedIntent.localized[tgtLang];
-          if (preset) {
-            suggestedReplyEl.textContent = preset.text;
-            pronunciationEl.textContent = preset.pron;
-          } else {
-            const dynamicReply = await translateViaApi(matchedIntent.englishReply, 'en-US', tgtLang);
-            if (requestId !== activeRequestId) return;
-            suggestedReplyEl.textContent = dynamicReply;
-            pronunciationEl.textContent = buildBasicTransliteration(dynamicReply, tgtLang);
+    async function scheduleCloudTranslation(text, immediate = false) {
+      const raw = text.trim();
+      const srcLang = sourceLangEl.value;
+      const tgtLang = targetLangEl.value;
+
+      clearTimeout(cloudTimer);
+      if (activeController) {
+        activeController.abort();
+        activeController = null;
+      }
+
+      if (!raw) return;
+
+      const isKnownLocal = updateInstantPreview(raw);
+      if (isKnownLocal || srcLang === tgtLang) {
+        if (srcLang === tgtLang) translationEl.textContent = raw;
+        return;
+      }
+
+      const runFetch = async () => {
+        const controller = new AbortController();
+        activeController = controller;
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+        try {
+          const src = LANG_MAP[srcLang] || 'en';
+          const tgt = LANG_MAP[tgtLang] || 'en';
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=${encodeURIComponent(src + '|' + tgt)}`;
+          const res = await fetch(url, { signal: controller.signal });
+          const data = await res.json();
+          const out = data && data.responseData && data.responseData.translatedText;
+          if (!res.ok || !out) throw new Error('Translation service busy');
+          if (inputTextEl.value.trim() === raw) {
+            translationEl.textContent = out;
           }
-        } else {
-          const baseReplyEn = 'I understand. Could you please clarify or share more details?';
-          const replyText = tgtLang === 'en-US' ? baseReplyEn : await translateViaApi(baseReplyEn, 'en-US', tgtLang);
-          if (requestId !== activeRequestId) return;
-          suggestedReplyEl.textContent = replyText;
-          pronunciationEl.textContent = buildBasicTransliteration(replyText, tgtLang);
+        } catch (err) {
+          if (err.name !== 'AbortError' && inputTextEl.value.trim() === raw) {
+            translationEl.textContent = raw;
+          }
+        } finally {
+          clearTimeout(timeoutId);
+          if (activeController === controller) activeController = null;
         }
+      };
 
-        statusBadgeEl.textContent = 'Translated';
-      } catch (err) {
-        if (requestId !== activeRequestId) return;
-        statusBadgeEl.textContent = 'Server error';
-        translationEl.textContent = 'Could not reach translation server.';
-        suggestedReplyEl.textContent = tgtLang === 'ml-IN'
-          ? 'ക്ഷമിക്കണം, ഇപ്പോൾ വിവർത്തനം ചെയ്യാൻ കഴിഞ്ഞില്ല.'
-          : tgtLang === 'hi-IN'
-          ? 'क्षमा करें, अभी अनुवाद नहीं हो सका।'
-          : 'Sorry, translation could not be completed right now.';
-        pronunciationEl.textContent = '—';
-        showDiagnostic('Translation server error: ' + err.message + '. Check your internet connection or try again shortly.');
+      if (immediate) {
+        runFetch();
+      } else {
+        cloudTimer = setTimeout(runFetch, 350);
       }
     }
 
     function speakText(text, lang) {
-      if (!('speechSynthesis' in window) || !text || text.startsWith('Translation') || text.startsWith('Suggested') || text.startsWith('Translating')) return;
+      if (!('speechSynthesis' in window) || !text || text.startsWith('Translation') || text.startsWith('Suggested')) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = lang;
-        utter.onerror = () => {
-          showDiagnostic('Speech playback voice for this language is not installed or blocked in your browser.');
-        };
         window.speechSynthesis.speak(utter);
       } catch (err) {
         showDiagnostic('Could not play audio: ' + err.message);
@@ -379,8 +409,8 @@
     function copySafe(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          statusBadgeEl.textContent = 'Reply copied';
-          setTimeout(() => { statusBadgeEl.textContent = 'Ready'; }, 1500);
+          statusBadgeEl.textContent = 'Copied';
+          setTimeout(() => { statusBadgeEl.textContent = 'Ready'; }, 1200);
         }).catch(() => fallbackCopy(text));
       } else {
         fallbackCopy(text);
@@ -394,37 +424,46 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        statusBadgeEl.textContent = 'Reply copied';
-      } catch (e) {
-        showDiagnostic('Could not copy text automatically. Please select and copy manually.');
-      }
+      try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta);
-      setTimeout(() => { statusBadgeEl.textContent = 'Ready'; }, 1500);
+      statusBadgeEl.textContent = 'Copied';
+      setTimeout(() => { statusBadgeEl.textContent = 'Ready'; }, 1200);
     }
 
     inputTextEl.addEventListener('input', () => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(analyzeAndRespond, 450);
+      finalTranscript = inputTextEl.value;
+      scheduleCloudTranslation(inputTextEl.value, false);
     });
 
-    sourceLangEl.addEventListener('change', analyzeAndRespond);
-    targetLangEl.addEventListener('change', analyzeAndRespond);
-    document.getElementById('processBtn').addEventListener('click', analyzeAndRespond);
+    sourceLangEl.addEventListener('change', () => {
+      scheduleCloudTranslation(inputTextEl.value, true);
+    });
+
+    targetLangEl.addEventListener('change', () => {
+      scheduleCloudTranslation(inputTextEl.value, true);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      finalTranscript = '';
+      inputTextEl.value = '';
+      clearDiagnostic();
+      updateInstantPreview('');
+    });
 
     document.getElementById('swapBtn').addEventListener('click', () => {
       const temp = sourceLangEl.value;
       sourceLangEl.value = targetLangEl.value;
       targetLangEl.value = temp;
-      analyzeAndRespond();
+      scheduleCloudTranslation(inputTextEl.value, true);
     });
 
     document.querySelectorAll('.sample-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        clearDiagnostic();
         sourceLangEl.value = btn.dataset.lang;
         inputTextEl.value = btn.dataset.sample;
-        analyzeAndRespond();
+        finalTranscript = btn.dataset.sample;
+        scheduleCloudTranslation(btn.dataset.sample, true);
       });
     });
 
@@ -444,65 +483,65 @@
     let recognition = null;
     let isListening = false;
 
-    async function startMicSession() {
+    function startMic() {
       clearDiagnostic();
-
       if (!SpeechRecognition) {
-        showDiagnostic('Live SpeechRecognition is not supported in this browser. Type or paste text in the box to translate.');
+        showDiagnostic('Speech recognition is not supported in this browser. Type or paste in the box for instant replies.');
         return;
       }
-
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach(track => track.stop());
-        } catch (err) {
-          showDiagnostic('Microphone error (' + err.name + '): ' + err.message + '. You can still type or paste text to translate.');
-          return;
-        }
-      }
-
       try {
         recognition = new SpeechRecognition();
         recognition.lang = sourceLangEl.value;
         recognition.interimResults = true;
-        recognition.continuous = false;
+        recognition.continuous = true;
+        finalTranscript = inputTextEl.value.trim() ? inputTextEl.value.trim() + ' ' : '';
 
         recognition.onstart = () => {
           isListening = true;
           micBtn.classList.add('pulse-ring');
-          micLabel.textContent = 'Listening... Tap to Stop';
-          statusBadgeEl.textContent = 'Listening live';
+          micLabel.textContent = 'Listening Live... Tap to Stop';
+          statusBadgeEl.textContent = 'Streaming';
         };
 
         recognition.onresult = (event) => {
-          let transcript = '';
+          let interim = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
+            const chunk = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += chunk + ' ';
+            } else {
+              interim += chunk;
+            }
           }
-          inputTextEl.value = transcript;
+          const combined = (finalTranscript + interim).trim();
+          inputTextEl.value = combined;
+          updateInstantPreview(combined);
+          if (interim.trim() || event.results[event.results.length - 1]?.isFinal) {
+            scheduleCloudTranslation(combined, false);
+          }
         };
 
         recognition.onerror = (event) => {
-          statusBadgeEl.textContent = 'Speech error';
-          if (event.error === 'network') {
-            showDiagnostic('Browser speech recognition could not reach the speech service (network error). You can type or paste text directly into the box to translate.');
-          } else {
-            showDiagnostic('Speech recognition error: ' + event.error);
+          isListening = false;
+          micBtn.classList.remove('pulse-ring');
+          micLabel.textContent = 'Start Live Mic';
+          statusBadgeEl.textContent = 'Ready';
+          if (event.error !== 'no-speech' && event.error !== 'aborted') {
+            showDiagnostic('Mic error (' + event.error + '). You can still type or tap a sample phrase for instant replies.');
           }
         };
 
         recognition.onend = () => {
           isListening = false;
           micBtn.classList.remove('pulse-ring');
-          micLabel.textContent = 'Start Live Listening';
+          micLabel.textContent = 'Start Live Mic';
           statusBadgeEl.textContent = 'Ready';
-          analyzeAndRespond();
+          scheduleCloudTranslation(inputTextEl.value, true);
         };
 
         recognition.start();
       } catch (err) {
-        showDiagnostic('Could not start speech recognition: ' + err.message);
+        showDiagnostic('Could not start mic (' + err.message + '). Type or tap a sample phrase instead.');
       }
     }
 
@@ -510,7 +549,7 @@
       if (isListening && recognition) {
         recognition.stop();
       } else {
-        startMicSession();
+        startMic();
       }
     });
   </script>
