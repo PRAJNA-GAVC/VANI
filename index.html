@@ -173,7 +173,6 @@
       box-shadow: 0 0 0 4px rgba(184, 134, 11, 0.25);
     }
 
-    /* Mobile (< 640px) */
     @media (max-width: 639px) {
       html, body {
         font-size: 14px;
@@ -183,14 +182,6 @@
       }
     }
 
-    /* Tablet (640px – 1023px) */
-    @media (min-width: 640px) and (max-width: 1023px) {
-      .vani-workspace {
-        gap: 1.25rem;
-      }
-    }
-
-    /* Laptop / Desktop (>= 1024px) */
     @media (min-width: 1024px) {
       .vani-workspace {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -203,22 +194,16 @@
 
   <!-- Header -->
   <header class="bg-white" style="border-bottom: 1.5px solid rgba(184, 134, 11, 0.30);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5">
-        <div class="vani-logo-badge w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center font-display-vani text-xl sm:text-2xl shrink-0">
-          V
-        </div>
-        <div>
-          <h1 class="font-display-vani text-2xl sm:text-[26px] leading-none text-[#1A1712]">VANI</h1>
-          <p class="font-eyebrow-royal text-[11px] sm:text-xs text-[#6E6557] mt-1">
-            Malayalam · Hindi · English Translator
-          </p>
-        </div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-3.5">
+      <div class="vani-logo-badge w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center font-display-vani text-xl sm:text-2xl shrink-0">
+        V
       </div>
-
-      <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F5F0E4] text-[#1A1712]" style="border: 1.5px solid rgba(184, 134, 11, 0.30);">
-        Royal Ivory &amp; Burnished Gold
-      </span>
+      <div>
+        <h1 class="font-display-vani text-2xl sm:text-[26px] leading-none text-[#1A1712]">VANI</h1>
+        <p class="font-eyebrow-royal text-[11px] sm:text-xs text-[#6E6557] mt-1">
+          Malayalam · Hindi · English Translator
+        </p>
+      </div>
     </div>
     <hr class="gold-rule" />
   </header>
@@ -241,7 +226,7 @@
         </div>
 
         <div class="flex justify-center">
-          <button id="swapBtn" type="button" title="Swap languages (Alt + S)"
+          <button id="swapBtn" type="button" title="Swap languages"
             class="vani-btn-secondary w-full md:w-auto px-4 py-2.5 text-sm font-semibold cursor-pointer">
             ⇄ Swap
           </button>
@@ -277,7 +262,7 @@
           </div>
 
           <textarea id="inputText" rows="6"
-            placeholder="Speak with Live Mic (translates when you stop) or type/paste text and tap Translate..."
+            placeholder="Speak with Live Mic or type/paste text — translates automatically..."
             class="vani-control w-full p-3.5 sm:p-4 text-[15px] leading-relaxed resize-y min-h-[145px] sm:min-h-[165px]"></textarea>
         </div>
 
@@ -288,16 +273,10 @@
             <span id="micLabel">Start Live Mic</span>
           </button>
 
-          <div class="flex items-center gap-2.5">
-            <button id="translateBtn" type="button" title="Translate (Ctrl/Cmd + Enter)"
-              class="vani-btn-secondary flex-1 sm:flex-initial py-3 px-4 text-sm font-semibold cursor-pointer">
-              Translate
-            </button>
-            <button id="clearBtn" type="button"
-              class="vani-btn-secondary flex-1 sm:flex-initial py-3 px-4 text-sm font-semibold cursor-pointer">
-              Clear
-            </button>
-          </div>
+          <button id="clearBtn" type="button"
+            class="vani-btn-secondary py-3 px-4 text-sm font-semibold cursor-pointer">
+            Clear
+          </button>
         </div>
       </section>
 
@@ -320,15 +299,22 @@
           </div>
 
           <div id="translationOutput"
-            class="vani-subtle-box min-h-[145px] sm:min-h-[165px] p-4 sm:p-5 text-base sm:text-lg font-medium text-[#1A1712] leading-relaxed break-words">
+            class="vani-subtle-box min-h-[115px] p-4 text-base sm:text-lg font-medium text-[#1A1712] leading-relaxed break-words">
             Translation will appear here...
+          </div>
+
+          <!-- Broken English-Alphabet Reading Guide -->
+          <div class="rounded-xl p-3.5 bg-white" style="border: 1.5px solid rgba(184, 134, 11, 0.30);">
+            <div class="font-eyebrow-royal text-[11px] text-[#8C6218] mb-1">
+              Broken English Reading Guide
+            </div>
+            <div id="brokenReadingOutput" class="text-sm sm:text-base font-semibold tracking-wider text-[#1A1712] break-words">
+              —
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-          <span class="text-xs text-[#6E6557]">
-            Shortcut: <strong class="text-[#1A1712]">Ctrl/Cmd + Enter</strong> · <strong class="text-[#1A1712]">Alt + S</strong> to swap
-          </span>
+        <div class="flex items-center justify-end pt-1">
           <button id="copyTranslationBtn" type="button"
             class="vani-btn-secondary py-2.5 px-4 text-sm font-semibold cursor-pointer">
             Copy Translation
@@ -341,9 +327,9 @@
 
   <!-- Footer -->
   <footer class="bg-white mt-4" style="border-top: 1.5px solid rgba(184, 134, 11, 0.30);">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6E6557]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between text-xs text-[#6E6557]">
       <span class="font-display-vani text-xs text-[#1A1712]">VANI</span>
-      <span>Responsive across Mobile, Tablet &amp; Laptop · Daylight Royal Ivory &amp; Burnished Gold</span>
+      <span>Live Speech Translator</span>
     </div>
   </footer>
 
@@ -360,12 +346,41 @@
       'en-US': 'EN'
     };
 
+    const ML_TO_EN = {
+      'അ': 'a', 'ആ': 'aa', 'ഇ': 'i', 'ഈ': 'ee', 'ഉ': 'u', 'ഊ': 'oo', 'ഋ': 'ri',
+      'എ': 'e', 'ഏ': 'ae', 'ഐ': 'ai', 'ഒ': 'o', 'ഓ': 'oo', 'ഔ': 'au',
+      'ക': 'ka', 'ഖ': 'kha', 'ഗ': 'ga', 'ഘ': 'gha', 'ങ': 'nga',
+      'ച': 'cha', 'ഛ': 'chha', 'ജ': 'ja', 'ഝ': 'jha', 'ഞ': 'nya',
+      'ട': 'ta', 'ഠ': 'tha', 'ഡ': 'da', 'ഢ': 'dha', 'ണ': 'na',
+      'ത': 'tha', 'ഥ': 'thha', 'ദ': 'da', 'ധ': 'dha', 'ന': 'na',
+      'പ': 'pa', 'ഫ': 'pha', 'ബ': 'ba', 'ഭ': 'bha', 'മ': 'ma',
+      'യ': 'ya', 'ര': 'ra', 'ല': 'la', 'വ': 'va', 'ശ': 'sha',
+      'ഷ': 'sha', 'സ': 'sa', 'ഹ': 'ha', 'ള': 'la', 'ഴ': 'zha', 'റ': 'ra',
+      'ാ': 'aa', 'ി': 'i', 'ീ': 'ee', 'ു': 'u', 'ൂ': 'oo', 'ൃ': 'ru',
+      'െ': 'e', 'േ': 'ae', 'ൈ': 'ai', 'ൊ': 'o', 'ോ': 'oo', 'ൗ': 'au',
+      'ം': 'm', 'ഃ': 'ah', '്': ''
+    };
+
+    const HI_TO_EN = {
+      'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri',
+      'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au',
+      'क': 'ka', 'ख': 'kha', 'ग': 'ga', 'घ': 'gha', 'ङ': 'nga',
+      'च': 'cha', 'छ': 'chha', 'ज': 'ja', 'झ': 'jha', 'ञ': 'nya',
+      'ट': 'ta', 'ठ': 'tha', 'ड': 'da', 'ढ': 'dha', 'ण': 'na',
+      'त': 'ta', 'थ': 'tha', 'द': 'da', 'ध': 'dha', 'न': 'na',
+      'प': 'pa', 'फ': 'pha', 'ब': 'ba', 'भ': 'bha', 'म': 'ma',
+      'य': 'ya', 'र': 'ra', 'ल': 'la', 'व': 'va', 'श': 'sha',
+      'ष': 'sha', 'स': 'sa', 'ह': 'ha',
+      'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri',
+      'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': 'n', 'ः': 'ah', '्': ''
+    };
+
     const sourceLangEl = document.getElementById('sourceLang');
     const targetLangEl = document.getElementById('targetLang');
     const swapBtn = document.getElementById('swapBtn');
-    const translateBtn = document.getElementById('translateBtn');
     const inputTextEl = document.getElementById('inputText');
     const translationEl = document.getElementById('translationOutput');
+    const brokenReadingEl = document.getElementById('brokenReadingOutput');
     const pairLabelEl = document.getElementById('pairLabel');
     const statusBadgeEl = document.getElementById('statusBadge');
     const diagnosticBanner = document.getElementById('diagnosticBanner');
@@ -375,6 +390,7 @@
     const speakLabel = document.getElementById('speakLabel');
 
     let activeController = null;
+    let liveTranslateTimer = null;
     let finalTranscript = '';
     let isListening = false;
     let recognition = null;
@@ -423,6 +439,43 @@
       speakLabel.textContent = 'Speak';
     }
 
+    function toBrokenEnglish(text, langCode) {
+      const cleaned = text.trim();
+      if (!cleaned || cleaned === 'Translation will appear here...') return '—';
+
+      let romanized = '';
+      if (langCode === 'ml-IN' || langCode === 'hi-IN') {
+        const map = langCode === 'ml-IN' ? ML_TO_EN : HI_TO_EN;
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          const next = cleaned[i + 1];
+          if (Object.prototype.hasOwnProperty.call(map, ch)) {
+            let token = map[ch];
+            if (token.endsWith('a') && next && (next === 'ാ' || next === 'ി' || next === 'ീ' || next === 'ു' || next === 'ൂ' || next === 'ൃ' || next === 'െ' || next === 'േ' || next === 'ൈ' || next === 'ൊ' || next === 'ോ' || next === 'ൗ' || next === '्' || next === 'ा' || next === 'ि' || next === 'ी' || next === 'ु' || next === 'ू' || next === 'ृ' || next === 'े' || next === 'ै' || next === 'ो' || next === 'ौ')) {
+              token = token.slice(0, -1);
+            }
+            romanized += token;
+          } else {
+            romanized += ch;
+          }
+        }
+      } else {
+        romanized = cleaned;
+      }
+
+      const words = romanized
+        .replace(/[^A-Za-z0-9\s]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (!words.length) return '—';
+
+      return words
+        .map(word => word.toUpperCase().split('').join(' - '))
+        .join('    |    ');
+    }
+
     async function fetchNeuralTranslate(text, fromShort, toShort, signal) {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(fromShort)}&tl=${encodeURIComponent(toShort)}&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url, { signal });
@@ -462,12 +515,14 @@
 
       if (!raw) {
         translationEl.textContent = 'Translation will appear here...';
+        brokenReadingEl.textContent = '—';
         if (!isListening) statusBadgeEl.textContent = 'Ready';
         return;
       }
 
       if (srcCode === tgtCode) {
         translationEl.textContent = raw;
+        brokenReadingEl.textContent = toBrokenEnglish(raw, tgtCode);
         if (!isListening) statusBadgeEl.textContent = 'Ready';
         return;
       }
@@ -477,7 +532,7 @@
       activeController = controller;
       const timeout = setTimeout(() => controller.abort(), 5000);
 
-      statusBadgeEl.textContent = 'Translating...';
+      if (!isListening) statusBadgeEl.textContent = 'Translating...';
 
       const fromShort = LANG_MAP[srcCode] || 'en';
       const toShort = LANG_MAP[tgtCode] || 'en';
@@ -493,15 +548,13 @@
 
         if (inputTextEl.value.trim() === raw && sourceLangEl.value === srcCode && targetLangEl.value === tgtCode) {
           translationEl.textContent = result;
-          statusBadgeEl.textContent = 'Translated';
+          brokenReadingEl.textContent = toBrokenEnglish(result, tgtCode);
+          if (!isListening) statusBadgeEl.textContent = 'Live';
         }
       } catch (err) {
-        if (err.name === 'AbortError') {
-          statusBadgeEl.textContent = 'Timed out';
-          showDiagnostic('Translation timed out. Tap Translate to try again.');
-        } else {
-          statusBadgeEl.textContent = 'Error';
-          showDiagnostic('Could not translate text: ' + err.message);
+        if (err.name !== 'AbortError' && inputTextEl.value.trim() === raw) {
+          if (!isListening) statusBadgeEl.textContent = 'Error';
+          showDiagnostic('Translation error: ' + err.message);
         }
       } finally {
         clearTimeout(timeout);
@@ -509,8 +562,17 @@
       }
     }
 
+    function scheduleAutoTranslate(delayMs = 450) {
+      clearTimeout(liveTranslateTimer);
+      liveTranslateTimer = setTimeout(() => {
+        if (inputTextEl.value.trim()) {
+          runTranslation();
+        }
+      }, delayMs);
+    }
+
     function playCloudAudioFallback(spokenText, shortLang) {
-      const chunks = spokenText.match(/.{1,180}(?:\s+|$)/g) || [spokenText];
+      const chunks = spokenText.match(/.{1,160}(?:\s+|$)/g) || [spokenText];
       let index = 0;
 
       const playNextChunk = () => {
@@ -529,11 +591,11 @@
         fallbackAudio.onended = playNextChunk;
         fallbackAudio.onerror = () => {
           stopAllSpeech();
-          showDiagnostic(`Unable to play ${shortLang.toUpperCase()} audio on this browser/network.`);
+          showDiagnostic('Malayalam/target audio could not play in this browser. Read using the Broken English Reading Guide above.');
         };
         fallbackAudio.play().catch(() => {
           stopAllSpeech();
-          showDiagnostic(`Audio playback was blocked or unavailable for ${shortLang.toUpperCase()}.`);
+          showDiagnostic('Audio playback was blocked by the browser. Use the Broken English Reading Guide above to read it.');
         });
       };
 
@@ -545,7 +607,7 @@
     function speakTranslatedText() {
       const rawText = translationEl.textContent.trim();
       if (!rawText || rawText === 'Translation will appear here...') {
-        showDiagnostic('Nothing to speak yet. Translate text first.');
+        showDiagnostic('Nothing to speak yet.');
         return;
       }
 
@@ -560,7 +622,7 @@
         .trim();
 
       if (!spokenText) {
-        showDiagnostic('Only punctuation found—no spoken words to read aloud.');
+        showDiagnostic('No spoken words found to read aloud.');
         return;
       }
 
@@ -624,7 +686,6 @@
     }
 
     swapBtn.addEventListener('click', swapLanguages);
-    translateBtn.addEventListener('click', runTranslation);
 
     sourceLangEl.addEventListener('change', () => {
       if (sourceLangEl.value === targetLangEl.value) {
@@ -653,27 +714,23 @@
 
     inputTextEl.addEventListener('input', () => {
       finalTranscript = inputTextEl.value;
-    });
-
-    inputTextEl.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        runTranslation();
+      if (!inputTextEl.value.trim()) {
+        clearTimeout(liveTranslateTimer);
+        translationEl.textContent = 'Translation will appear here...';
+        brokenReadingEl.textContent = '—';
+        if (!isListening) statusBadgeEl.textContent = 'Ready';
+        return;
       }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.altKey && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        swapLanguages();
-      }
+      scheduleAutoTranslate(500);
     });
 
     document.getElementById('clearBtn').addEventListener('click', () => {
+      clearTimeout(liveTranslateTimer);
       stopAllSpeech();
       finalTranscript = '';
       inputTextEl.value = '';
       translationEl.textContent = 'Translation will appear here...';
+      brokenReadingEl.textContent = '—';
       clearDiagnostic();
       if (!isListening) statusBadgeEl.textContent = 'Ready';
     });
@@ -696,7 +753,7 @@
       stopAllSpeech();
       clearDiagnostic();
       if (!SpeechRecognition) {
-        showDiagnostic('Speech recognition is not supported in this browser. Type or paste text and tap Translate.');
+        showDiagnostic('Speech recognition is not supported in this browser. Type or paste text to translate automatically.');
         return;
       }
 
@@ -716,15 +773,18 @@
 
         recognition.onresult = (event) => {
           let interim = '';
+          let gotFinal = false;
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const chunk = event.results[i][0].transcript;
             if (event.results[i].isFinal) {
               finalTranscript += chunk + ' ';
+              gotFinal = true;
             } else {
               interim += chunk;
             }
           }
           inputTextEl.value = (finalTranscript + interim).trim();
+          scheduleAutoTranslate(gotFinal ? 120 : 550);
         };
 
         recognition.onerror = (event) => {
@@ -733,11 +793,12 @@
           micLabel.textContent = 'Start Live Mic';
           statusBadgeEl.textContent = 'Ready';
           if (event.error !== 'no-speech' && event.error !== 'aborted') {
-            showDiagnostic(`Speech recognition error (${event.error}) for ${sourceLangEl.value}. Type or paste text and tap Translate.`);
+            showDiagnostic(`Speech recognition error (${event.error}) for ${sourceLangEl.value}. You can still type or paste text.`);
           }
         };
 
         recognition.onend = () => {
+          clearTimeout(liveTranslateTimer);
           isListening = false;
           micBtn.classList.remove('mic-active');
           micLabel.textContent = 'Start Live Mic';
