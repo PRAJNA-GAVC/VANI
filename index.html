@@ -24,7 +24,7 @@
       --logo-border: #C9A24D;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -395,7 +395,9 @@
     let isListening = false;
     let recognition = null;
     let availableVoices = [];
-    let fallbackAudio = null;
+    let currentAudio = null;
+    let currentBlobUrl = null;
+    let speechSessionId = 0;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -424,17 +426,28 @@
       diagnosticBanner.classList.add('hidden');
     }
 
+    function revokeBlobUrl() {
+      if (currentBlobUrl) {
+        try { URL.revokeObjectURL(currentBlobUrl); } catch (_) {}
+        currentBlobUrl = null;
+      }
+    }
+
     function stopAllSpeech() {
+      speechSessionId += 1;
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (_) {}
       }
-      if (fallbackAudio) {
+      if (currentAudio) {
         try {
-          fallbackAudio.pause();
-          fallbackAudio.currentTime = 0;
+          currentAudio.onended = null;
+          currentAudio.onerror = null;
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
         } catch (_) {}
-        fallbackAudio = null;
+        currentAudio = null;
       }
+      revokeBlobUrl();
       speakBtn.classList.remove('speaking');
       speakLabel.textContent = 'Speak';
     }
@@ -571,40 +584,100 @@
       }, delayMs);
     }
 
-    function playCloudAudioFallback(spokenText, shortLang) {
-      const chunks = spokenText.match(/.{1,160}(?:\s+|$)/g) || [spokenText];
+    async function fetchChunkAudioBlob(chunk, shortLang) {
+      const endpoints = [
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(chunk)}`,
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(chunk)}`
+      ];
+
+      for (const endpoint of endpoints) {
+        try {
+          const res = await fetch(endpoint);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (blob && blob.size > 0) return blob;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function playAudioSource(srcUrl, sessionId, onDone, onError) {
+      if (sessionId !== speechSessionId) return;
+      if (currentAudio) {
+        try { currentAudio.pause(); } catch (_) {}
+      }
+      const audio = new Audio(srcUrl);
+      currentAudio = audio;
+      audio.onended = () => {
+        if (sessionId !== speechSessionId) return;
+        onDone();
+      };
+      audio.onerror = () => {
+        if (sessionId !== speechSessionId) return;
+        onError();
+      };
+      audio.play().catch(() => {
+        if (sessionId !== speechSessionId) return;
+        onError();
+      });
+    }
+
+    async function playCloudAudioFallback(spokenText, shortLang, sessionId) {
+      const chunks = spokenText.match(/.{1,150}(?:\s+|$)/g) || [spokenText];
       let index = 0;
 
-      const playNextChunk = () => {
+      const playNextChunk = async () => {
+        if (sessionId !== speechSessionId) return;
         if (index >= chunks.length) {
           stopAllSpeech();
           return;
         }
+
         const chunk = chunks[index++].trim();
         if (!chunk) {
           playNextChunk();
           return;
         }
 
-        const audioUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(chunk)}`;
-        fallbackAudio = new Audio(audioUrl);
-        fallbackAudio.onended = playNextChunk;
-        fallbackAudio.onerror = () => {
-          stopAllSpeech();
-          showDiagnostic('Malayalam/target audio could not play in this browser. Read using the Broken English Reading Guide above.');
-        };
-        fallbackAudio.play().catch(() => {
-          stopAllSpeech();
-          showDiagnostic('Audio playback was blocked by the browser. Use the Broken English Reading Guide above to read it.');
-        });
+        revokeBlobUrl();
+        const blob = await fetchChunkAudioBlob(chunk, shortLang);
+        if (sessionId !== speechSessionId) return;
+
+        if (blob) {
+          const blobUrl = URL.createObjectURL(blob);
+          currentBlobUrl = blobUrl;
+          playAudioSource(
+            blobUrl,
+            sessionId,
+            () => playNextChunk(),
+            () => {
+              stopAllSpeech();
+              showDiagnostic('Audio playback failed on this device. Use the Broken English Reading Guide below to read it.');
+            }
+          );
+          return;
+        }
+
+        const fallbackUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(chunk)}`;
+        playAudioSource(
+          fallbackUrl,
+          sessionId,
+          () => playNextChunk(),
+          () => {
+            stopAllSpeech();
+            showDiagnostic(
+              shortLang === 'ml'
+                ? 'Malayalam voice/audio is not available in this Mac browser. Download Malayalam in Mac System Settings → Accessibility → Read & Speak, or use the Broken English Reading Guide below.'
+                : 'Target audio could not play in this browser. Use the Broken English Reading Guide below to read it.'
+            );
+          }
+        );
       };
 
-      speakBtn.classList.add('speaking');
-      speakLabel.textContent = 'Speaking...';
       playNextChunk();
     }
 
-    function speakTranslatedText() {
+    async function speakTranslatedText() {
       const rawText = translationEl.textContent.trim();
       if (!rawText || rawText === 'Translation will appear here...') {
         showDiagnostic('Nothing to speak yet.');
@@ -630,28 +703,51 @@
       const langCode = targetLangEl.value;
       const shortLang = (LANG_MAP[langCode] || 'en').toLowerCase();
 
+      stopAllSpeech();
+      const sessionId = speechSessionId;
+      speakBtn.classList.add('speaking');
+      speakLabel.textContent = 'Speaking...';
+
+      if (typeof window.VANI_CUSTOM_TTS === 'function') {
+        try {
+          const base64Audio = await window.VANI_CUSTOM_TTS(spokenText, langCode, shortLang);
+          if (sessionId !== speechSessionId) return;
+          if (base64Audio) {
+            playAudioSource(
+              'data:audio/mp3;base64,' + base64Audio,
+              sessionId,
+              () => stopAllSpeech(),
+              () => playCloudAudioFallback(spokenText, shortLang, sessionId)
+            );
+            return;
+          }
+        } catch (_) {}
+      }
+
       loadVoices();
       const matchingVoice = availableVoices.find(v =>
         v.lang && v.lang.toLowerCase().startsWith(shortLang)
       );
 
       if ('speechSynthesis' in window && matchingVoice) {
-        stopAllSpeech();
-        speakBtn.classList.add('speaking');
-        speakLabel.textContent = 'Speaking...';
-
         const utter = new SpeechSynthesisUtterance(spokenText);
         utter.lang = matchingVoice.lang;
         utter.voice = matchingVoice;
-        utter.onend = () => stopAllSpeech();
-        utter.onerror = () => {
-          playCloudAudioFallback(spokenText, shortLang);
+        utter.onend = () => {
+          if (sessionId === speechSessionId) stopAllSpeech();
         };
-        window.speechSynthesis.speak(utter);
-      } else {
-        stopAllSpeech();
-        playCloudAudioFallback(spokenText, shortLang);
+        utter.onerror = () => {
+          if (sessionId === speechSessionId) {
+            playCloudAudioFallback(spokenText, shortLang, sessionId);
+          }
+        };
+        try {
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (_) {}
       }
+
+      playCloudAudioFallback(spokenText, shortLang, sessionId);
     }
 
     function restartMicIfActive() {
