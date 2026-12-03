@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
   <title>VANI — Live Speech Translator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -686,44 +687,13 @@
       return sharedAudioCtx;
     }
 
-    function playBufferViaWebAudio(arrayBuffer, sessionId, onDone, onError) {
-      const ctx = getUnlockedAudioContext();
-      if (!ctx || !arrayBuffer || arrayBuffer.byteLength === 0) {
-        onError();
+    // Internet-streamed TTS player using <audio playsinline> so Malayalam speaks reliably on iOS & web without fetch() CORS blocks
+    function playInternetTtsStream(spokenText, shortLang, sessionId) {
+      if (!ttsPlayer) {
+        stopAllSpeech();
         return;
       }
 
-      const handleDecoded = (audioBuffer) => {
-        if (sessionId !== speechSessionId) return;
-        try {
-          const source = ctx.createBufferSource();
-          source.buffer = audioBuffer;
-          source.connect(ctx.destination);
-          source.onended = () => {
-            if (sessionId === speechSessionId) onDone();
-          };
-          source.start(0);
-        } catch (_) {
-          onError();
-        }
-      };
-
-      const decodePromise = ctx.decodeAudioData(
-        arrayBuffer.slice(0),
-        handleDecoded,
-        () => {
-          if (sessionId === speechSessionId) onError();
-        }
-      );
-
-      if (decodePromise && typeof decodePromise.catch === 'function') {
-        decodePromise.catch(() => {
-          if (sessionId === speechSessionId) onError();
-        });
-      }
-    }
-
-    function playInternetTtsStream(spokenText, shortLang, sessionId) {
       const chunks = spokenText.match(/.{1,120}(?:\s+|$)/g) || [spokenText];
       let chunkIndex = 0;
 
@@ -737,7 +707,7 @@
         ];
       };
 
-      const playNextChunk = async () => {
+      const playNextChunk = () => {
         if (sessionId !== speechSessionId) return;
         if (chunkIndex >= chunks.length) {
           stopAllSpeech();
@@ -751,64 +721,48 @@
         }
 
         const urls = buildUrlsForChunk(chunk);
-        let played = false;
+        let urlIndex = 0;
 
-        for (const url of urls) {
+        const tryNextUrl = () => {
           if (sessionId !== speechSessionId) return;
+          if (urlIndex >= urls.length) {
+            stopAllSpeech();
+            showDiagnostic(
+              shortLang === 'ml'
+                ? 'Malayalam internet audio was blocked or unavailable on this host/network. If embedded in another site, ensure the iframe allows audio/autoplay or use a custom TTS proxy.'
+                : 'Audio playback could not start on this host/device. Read using the Hinglish Reading Guide below.'
+            );
+            return;
+          }
 
-          // 1. Try fetching audio bytes and playing via Web Audio API
-          try {
-            const resp = await fetch(url, { cache: 'no-store' });
-            if (resp.ok) {
-              const buf = await resp.arrayBuffer();
-              if (buf && buf.byteLength > 200 && sessionId === speechSessionId) {
-                await new Promise((resolve, reject) => {
-                  playBufferViaWebAudio(
-                    buf,
-                    sessionId,
-                    () => resolve(),
-                    () => reject(new Error('decode failed'))
-                  );
-                });
-                played = true;
-                break;
-              }
+          const nextUrl = urls[urlIndex++];
+          ttsPlayer.onended = () => {
+            if (sessionId === speechSessionId) {
+              playNextChunk();
             }
-          } catch (_) {}
+          };
+          ttsPlayer.onerror = () => {
+            if (sessionId === speechSessionId) {
+              tryNextUrl();
+            }
+          };
 
-          // 2. Fallback to direct <audio playsinline> element playback
-          if (sessionId !== speechSessionId) return;
           try {
-            await new Promise((resolve, reject) => {
-              ttsPlayer.onended = () => {
-                if (sessionId === speechSessionId) resolve();
-              };
-              ttsPlayer.onerror = () => {
-                if (sessionId === speechSessionId) reject(new Error('audio element error'));
-              };
-              ttsPlayer.src = url;
-              const p = ttsPlayer.play();
-              if (p && typeof p.then === 'function') {
-                p.then(() => {}).catch(reject);
-              }
-            });
-            played = true;
-            break;
-          } catch (_) {}
-        }
+            ttsPlayer.src = nextUrl;
+            const playPromise = ttsPlayer.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {
+                if (sessionId === speechSessionId) {
+                  tryNextUrl();
+                }
+              });
+            }
+          } catch (_) {
+            tryNextUrl();
+          }
+        };
 
-        if (sessionId !== speechSessionId) return;
-
-        if (played) {
-          playNextChunk();
-        } else {
-          stopAllSpeech();
-          showDiagnostic(
-            shortLang === 'ml'
-              ? 'Malayalam internet audio could not play in this browser/network. Check your internet connection or read using the Hinglish Reading Guide below.'
-              : 'Audio playback could not start on this device. Read using the Hinglish Reading Guide below.'
-          );
-        }
+        tryNextUrl();
       };
 
       playNextChunk();
@@ -845,8 +799,7 @@
       speakBtn.classList.add('speaking');
       speakLabel.textContent = 'Speaking...';
 
-      // Synchronously unlock both Web Audio API and <audio playsinline> inside the user's tap
-      getUnlockedAudioContext();
+      // Synchronously unlock <audio playsinline> inside the user's tap for iOS Safari
       if (ttsPlayer) {
         try {
           ttsPlayer.src = SILENT_WAV;
