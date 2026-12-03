@@ -672,22 +672,7 @@
       }, delayMs);
     }
 
-    // Internet-streamed TTS player using Web Audio + <audio> fallbacks so Malayalam speaks reliably on iOS & web
-    let sharedAudioCtx = null;
-
-    function getUnlockedAudioContext() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!sharedAudioCtx) {
-        sharedAudioCtx = new AudioCtx();
-      }
-      if (sharedAudioCtx.state === 'suspended') {
-        sharedAudioCtx.resume().catch(() => {});
-      }
-      return sharedAudioCtx;
-    }
-
-    // Internet-streamed TTS player using <audio playsinline> so Malayalam speaks reliably on iOS & web without fetch() CORS blocks
+    // Internet-streamed TTS player using fetch() -> Blob -> <audio playsinline> with proxy fallbacks
     function playInternetTtsStream(spokenText, shortLang, sessionId) {
       if (!ttsPlayer) {
         stopAllSpeech();
@@ -696,20 +681,64 @@
 
       const chunks = spokenText.match(/.{1,120}(?:\s+|$)/g) || [spokenText];
       let chunkIndex = 0;
+      let activeBlobUrl = null;
+
+      const cleanupBlobUrl = () => {
+        if (activeBlobUrl) {
+          try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+          activeBlobUrl = null;
+        }
+      };
 
       const buildUrlsForChunk = (chunk) => {
         const q = encodeURIComponent(chunk);
         const tl = encodeURIComponent(shortLang);
+        const directGtx = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${tl}&q=${q}`;
+        const directTw = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
+        const streamlabs = `https://streamlabs.com/polly/speak?voice=${shortLang === 'ml' ? 'Raveena' : shortLang === 'hi' ? 'Aditi' : 'Joanna'}&text=${q}`;
         return [
-          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${tl}&q=${q}`,
-          `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`,
-          `https://translate.google.com/translate_tts?ie=UTF-8&client=at&tl=${tl}&q=${q}`
+          directGtx,
+          directTw,
+          streamlabs,
+          `https://corsproxy.io/?${encodeURIComponent(directGtx)}`,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(directGtx)}`
         ];
       };
 
-      const playNextChunk = () => {
-        if (sessionId !== speechSessionId) return;
+      const playBlobOnPlayer = (blob) => {
+        if (sessionId !== speechSessionId) {
+          return Promise.resolve(false);
+        }
+        cleanupBlobUrl();
+        activeBlobUrl = URL.createObjectURL(blob);
+
+        return new Promise((resolve) => {
+          ttsPlayer.onended = () => {
+            cleanupBlobUrl();
+            resolve(sessionId === speechSessionId);
+          };
+          ttsPlayer.onerror = () => {
+            cleanupBlobUrl();
+            resolve(false);
+          };
+          ttsPlayer.src = activeBlobUrl;
+          const p = ttsPlayer.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {}).catch(() => {
+              cleanupBlobUrl();
+              resolve(false);
+            });
+          }
+        });
+      };
+
+      const playNextChunk = async () => {
+        if (sessionId !== speechSessionId) {
+          cleanupBlobUrl();
+          return;
+        }
         if (chunkIndex >= chunks.length) {
+          cleanupBlobUrl();
           stopAllSpeech();
           return;
         }
@@ -721,48 +750,42 @@
         }
 
         const urls = buildUrlsForChunk(chunk);
-        let urlIndex = 0;
+        let playedChunk = false;
 
-        const tryNextUrl = () => {
-          if (sessionId !== speechSessionId) return;
-          if (urlIndex >= urls.length) {
-            stopAllSpeech();
-            showDiagnostic(
-              shortLang === 'ml'
-                ? 'Malayalam internet audio was blocked or unavailable on this host/network. If embedded in another site, ensure the iframe allows audio/autoplay or use a custom TTS proxy.'
-                : 'Audio playback could not start on this host/device. Read using the Hinglish Reading Guide below.'
-            );
+        for (const url of urls) {
+          if (sessionId !== speechSessionId) {
+            cleanupBlobUrl();
             return;
           }
-
-          const nextUrl = urls[urlIndex++];
-          ttsPlayer.onended = () => {
-            if (sessionId === speechSessionId) {
-              playNextChunk();
-            }
-          };
-          ttsPlayer.onerror = () => {
-            if (sessionId === speechSessionId) {
-              tryNextUrl();
-            }
-          };
-
           try {
-            ttsPlayer.src = nextUrl;
-            const playPromise = ttsPlayer.play();
-            if (playPromise && typeof playPromise.catch === 'function') {
-              playPromise.catch(() => {
-                if (sessionId === speechSessionId) {
-                  tryNextUrl();
-                }
-              });
+            const resp = await fetch(url, { cache: 'no-store' });
+            if (!resp.ok) continue;
+            const blob = await resp.blob();
+            if (!blob || blob.size < 100) continue;
+            if (blob.type && blob.type.includes('text/html')) continue;
+
+            const ok = await playBlobOnPlayer(blob);
+            if (ok) {
+              playedChunk = true;
+              break;
             }
           } catch (_) {
-            tryNextUrl();
+            // Try next endpoint/proxy
           }
-        };
+        }
 
-        tryNextUrl();
+        if (!playedChunk) {
+          cleanupBlobUrl();
+          stopAllSpeech();
+          showDiagnostic(
+            shortLang === 'ml'
+              ? 'All free browser Malayalam audio endpoints were blocked on this iPhone/network. Free keyless TTS endpoints aren\'t guaranteed on iOS/external hosts—connect a real TTS API/backend via window.VANI_CUSTOM_TTS for reliable Malayalam voice.'
+              : 'All free browser audio endpoints were blocked on this device/network. Read using the Hinglish Reading Guide below.'
+          );
+          return;
+        }
+
+        playNextChunk();
       };
 
       playNextChunk();
@@ -828,12 +851,6 @@
             return;
           }
         } catch (_) {}
-      }
-
-      // Always stream Malayalam ('ml') from the internet so iOS/Apple devices speak Malayalam
-      if (shortLang === 'ml') {
-        playInternetTtsStream(spokenText, shortLang, sessionId);
-        return;
       }
 
       loadVoices();
